@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Šie įgaliojimai neatitinka mūsų įrašų.',
     'throttle' => 'Per daug prisijungimo bandymų. Prašome pabandyti dar kartą po :seconds sekundžių.',
+    'mfa_throttle' => 'Too many multi-factor verification attempts. Please try again in :seconds seconds.',
 
     // Login & Register
     'sign_up' => 'Užsiregistruoti',
@@ -20,6 +21,9 @@ return [
     'username' => 'Vartotojo vardas',
     'email' => 'Elektroninis paštas',
     'password' => 'Slaptažodis',
+    'password_new' => 'New Password',
+    'password_new_confirm' => 'Confirm New Password',
+    'password_current' => 'Confirm Current Password',
     'password_confirm' => 'Patvirtinti slaptažodį',
     'password_hint' => 'Must be at least 8 characters',
     'forgot_password' => 'Pamiršote slaptažodį?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'Norėdami galutinai pabaigti paskyrą ir gauti prieigą jums reikia nustatyti slaptažodį, kuris bus naudojamas prisijungiant prie :appName ateities vizitų metu.',
     'user_invite_page_confirm_button' => 'Patvirtinti slaptažodį',
     'user_invite_success_login' => 'Password set, you should now be able to login using your set password to access :appName!',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Setup Multi-Factor Authentication',

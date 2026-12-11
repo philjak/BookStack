@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Annettuja käyttäjätietoja ei löydy.',
     'throttle' => 'Liikaa kirjautumisyrityksiä. Yritä uudelleen :seconds sekunnin päästä.',
+    'mfa_throttle' => 'Too many multi-factor verification attempts. Please try again in :seconds seconds.',
 
     // Login & Register
     'sign_up' => 'Rekisteröidy',
@@ -20,6 +21,9 @@ return [
     'username' => 'Käyttäjätunnus',
     'email' => 'Sähköposti',
     'password' => 'Salasana',
+    'password_new' => 'New Password',
+    'password_new_confirm' => 'Confirm New Password',
+    'password_current' => 'Confirm Current Password',
     'password_confirm' => 'Vahvista salasana',
     'password_hint' => 'Tulee olla vähintään 8 merkkiä',
     'forgot_password' => 'Unohditko salasanan?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'Viimeistelläksesi käyttäjätilisi ja saadaksesi pääsyn sinun on asetettava salasana, jolla kirjaudut jatkossa sivustolle :appName.',
     'user_invite_page_confirm_button' => 'Vahvista salasana',
     'user_invite_success_login' => 'Salasana asetettu, sinun pitäisi nyt pystyä kirjautumaan sivustolle :appName käyttämällä antamaasi salasanaa!',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Määritä monivaiheinen tunnistautuminen',

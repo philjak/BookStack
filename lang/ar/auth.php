@@ -8,6 +8,7 @@ return [
 
     'failed' => 'البيانات المعطاة لا توافق سجلاتنا.',
     'throttle' => 'تجاوزت الحد الأقصى من المحاولات. الرجاء المحاولة مرة أخرى بعد :seconds ثانية/ثواني.',
+    'mfa_throttle' => 'تجاوزت الحد الأقصى من المحاولات. الرجاء المحاولة مرة أخرى بعد :seconds seconds.',
 
     // Login & Register
     'sign_up' => 'إنشاء حساب',
@@ -20,6 +21,9 @@ return [
     'username' => 'اسم المستخدم',
     'email' => 'البريد الإلكتروني',
     'password' => 'كلمة السر',
+    'password_new' => 'كلمة المرور الجديدة',
+    'password_new_confirm' => 'تأكيد كلمة المرور الجديدة',
+    'password_current' => 'تأكيد كلمة المرور الحالية',
     'password_confirm' => 'تأكيد كلمة السر',
     'password_hint' => 'يجب أن تحتوي كلمة السر على 8 خانات على الأقل',
     'forgot_password' => 'نسيت كلمة السر؟',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'لإكمال حسابك والحصول على حق الوصول تحتاج إلى تعيين كلمة السر سيتم استخدامها لتسجيل الدخول إلى :appName في الزيارات المستقبلية.',
     'user_invite_page_confirm_button' => 'تأكيد كلمة السر',
     'user_invite_success_login' => 'تم تأكيد كلمة السر. يمكنك الآن تسجيل الدخول باستخدام كلمة السر المحددة للوصول إلى :appName !',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'إعداد المصادقة متعددة العوامل',

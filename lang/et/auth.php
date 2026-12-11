@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Kasutajanimi ja parool ei klapi.',
     'throttle' => 'Liiga palju sisselogimiskatseid. Proovi uuesti :seconds sekundi pärast.',
+    'mfa_throttle' => 'Liiga palju mitmeastmelise kinnituse katseid. Proovi uuesti :seconds sekundi pärast.',
 
     // Login & Register
     'sign_up' => 'Registreeru',
@@ -20,6 +21,9 @@ return [
     'username' => 'Kasutajanimi',
     'email' => 'E-post',
     'password' => 'Parool',
+    'password_new' => 'Uus parool',
+    'password_new_confirm' => 'Kinnita uus parool',
+    'password_current' => 'Kinnita praegune parool',
     'password_confirm' => 'Kinnita parool',
     'password_hint' => 'Peab olema vähemalt 8 tähemärki pikk',
     'forgot_password' => 'Unustasid parooli?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'Registreerumise lõpetamiseks ja ligipääsu saamiseks pead seadma parooli, millega edaspidi rakendusse sisse logid.',
     'user_invite_page_confirm_button' => 'Kinnita parool',
     'user_invite_success_login' => 'Parool seatud, nüüd on sul selle parooli abil ligipääs rakendusele :appName!',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Seadista mitmeastmeline autentimine',

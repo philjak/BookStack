@@ -7,7 +7,9 @@ use BookStack\Exceptions\LdapException;
 use BookStack\Uploads\UserAvatars;
 use BookStack\Users\Models\User;
 use ErrorException;
+use Exception;
 use Illuminate\Support\Facades\Log;
+use LDAP\Connection;
 
 /**
  * Class LdapService
@@ -15,10 +17,7 @@ use Illuminate\Support\Facades\Log;
  */
 class LdapService
 {
-    /**
-     * @var resource|\LDAP\Connection
-     */
-    protected $ldapConnection;
+    protected Connection|null $ldapConnection = null;
 
     protected array $config;
     protected bool $enabled;
@@ -187,11 +186,9 @@ class LdapService
      * Bind the system user to the LDAP connection using the given credentials
      * otherwise anonymous access is attempted.
      *
-     * @param resource|\LDAP\Connection $connection
-     *
      * @throws LdapException
      */
-    protected function bindSystemUser($connection): void
+    protected function bindSystemUser(Connection $connection): void
     {
         $ldapDn = $this->config['dn'];
         $ldapPass = $this->config['pass'];
@@ -213,10 +210,8 @@ class LdapService
      * Creates a new connection if one does not exist.
      *
      * @throws LdapException
-     *
-     * @return resource|\LDAP\Connection
      */
-    protected function getConnection()
+    protected function getConnection(): Connection
     {
         if ($this->ldapConnection !== null) {
             return $this->ldapConnection;
@@ -255,7 +250,7 @@ class LdapService
         if ($this->config['start_tls']) {
             try {
                 $started = $this->ldap->startTls($ldapConnection);
-            } catch (\Exception $exception) {
+            } catch (Exception $exception) {
                 $error = $exception->getMessage() . ' :: ' . ldap_error($ldapConnection);
                 ldap_get_option($ldapConnection, LDAP_OPT_DIAGNOSTIC_MESSAGE, $detail);
                 Log::info("LDAP STARTTLS failure: {$error} {$detail}");
@@ -346,13 +341,15 @@ class LdapService
         }
 
         $userGroups = $this->extractGroupsFromSearchResponseEntry($user);
-        $allGroups = $this->getGroupsRecursive($userGroups, []);
+        $filteredGroups = $this->filterGroups($userGroups);
+        $allGroups = $this->getGroupsRecursive($filteredGroups, []);
         $formattedGroups = $this->extractGroupNamesFromLdapGroupDns($allGroups);
 
         if ($this->config['dump_user_groups']) {
             throw new JsonDebugException([
                 'details_from_ldap'            => $user,
                 'parsed_direct_user_groups'    => $userGroups,
+                'parsed_filtered_user_groups'  => $filteredGroups,
                 'parsed_recursive_user_groups' => $allGroups,
                 'parsed_resulting_group_names' => $formattedGroups,
             ]);
@@ -367,7 +364,7 @@ class LdapService
 
         foreach ($groupDNs as $groupDN) {
             $exploded = $this->ldap->explodeDn($groupDN, 1);
-            if ($exploded !== false && count($exploded) > 0) {
+            if ($exploded !== false && $exploded['count'] > 0) {
                 $names[] = $exploded[0];
             }
         }
@@ -390,7 +387,8 @@ class LdapService
             }
 
             $parentGroups = $this->getParentsOfGroup($groupDN);
-            $groupsToAdd = array_merge($groupsToAdd, $parentGroups);
+            $parentGroupsFiltered = $this->filterGroups($parentGroups);
+            $groupsToAdd = array_merge($groupsToAdd, $parentGroupsFiltered);
             $checked[] = $groupDN;
         }
 
@@ -404,6 +402,20 @@ class LdapService
     }
 
     /**
+     * @param string[] $groupDNs
+     * @return string[]
+     */
+    protected function filterGroups(array $groupDNs): array
+    {
+        $filtered = array_filter($groupDNs, function (string $groupDN) {
+            $exploded = $this->ldap->explodeDn($groupDN, 1);
+            return $exploded !== false && $exploded['count'] > 0;
+        });
+
+        return array_values($filtered);
+    }
+
+    /**
      * @throws LdapException
      */
     protected function getParentsOfGroup(string $groupDN): array
@@ -414,8 +426,7 @@ class LdapService
 
         $followReferrals = $this->config['follow_referrals'] ? 1 : 0;
         $this->ldap->setOption($ldapConnection, LDAP_OPT_REFERRALS, $followReferrals);
-        $read = $this->ldap->read($ldapConnection, $groupDN, '(objectClass=*)', [$groupsAttr]);
-        $results = $this->ldap->getEntries($ldapConnection, $read);
+        $results = $this->ldap->readAndGetEntries($ldapConnection, $groupDN, '(objectClass=*)', [$groupsAttr]);
         if ($results['count'] === 0) {
             return [];
         }
@@ -471,7 +482,7 @@ class LdapService
         try {
             $imageData = $ldapUserDetails['avatar'];
             $this->userAvatars->assignToUserFromExistingData($user, $imageData, 'jpg');
-        } catch (\Exception $exception) {
+        } catch (Exception) {
             Log::info("Failed to use avatar image from LDAP data for user id {$user->id}");
         }
     }

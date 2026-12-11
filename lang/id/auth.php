@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Kredensial tidak cocok dengan catatan kami.',
     'throttle' => 'Terlalu banyak upaya masuk. Silahkan mencoba lagi dalam :seconds detik.',
+    'mfa_throttle' => 'Too many multi-factor verification attempts. Please try again in :seconds seconds.',
 
     // Login & Register
     'sign_up' => 'Daftar',
@@ -20,6 +21,9 @@ return [
     'username' => 'Nama Pengguna',
     'email' => 'Email',
     'password' => 'Kata Sandi',
+    'password_new' => 'New Password',
+    'password_new_confirm' => 'Confirm New Password',
+    'password_current' => 'Confirm Current Password',
     'password_confirm' => 'Konfirmasi Kata Sandi',
     'password_hint' => 'Harus minimal 8 karakter',
     'forgot_password' => 'Lupa Password?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'Untuk menyelesaikan akun Anda dan mendapatkan akses, Anda perlu mengatur kata sandi yang akan digunakan untuk masuk ke :appName pada kunjungan berikutnya.',
     'user_invite_page_confirm_button' => 'Konfirmasi Kata sandi',
     'user_invite_success_login' => 'Kata sandi diset, Anda seharusnya sudah bisa masuk menggunakan kata sandi yang sudah diset untuk mengakses :appName!',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Atur Multi-Factor Otentikasi',

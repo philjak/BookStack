@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace BookStack\Entities\Controllers;
 
 use BookStack\Activity\Models\View;
 use BookStack\Activity\Tools\CommentTree;
-use BookStack\Activity\Tools\UserEntityWatchOptions;
 use BookStack\Entities\Models\Book;
 use BookStack\Entities\Models\Chapter;
+use BookStack\Entities\Models\Page;
 use BookStack\Entities\Queries\EntityQueries;
 use BookStack\Entities\Queries\PageQueries;
 use BookStack\Entities\Repos\PageRepo;
@@ -17,15 +19,18 @@ use BookStack\Entities\Tools\PageContent;
 use BookStack\Entities\Tools\PageEditActivity;
 use BookStack\Entities\Tools\PageEditorData;
 use BookStack\Exceptions\NotFoundException;
-use BookStack\Exceptions\NotifyException;
 use BookStack\Exceptions\PermissionsException;
 use BookStack\Http\Controller;
 use BookStack\Permissions\Permission;
-use BookStack\References\ReferenceFetcher;
+use BookStack\Util\HtmlContentFilter;
+use BookStack\Util\HtmlContentFilterConfig;
 use Exception;
-use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View as ViewResponse;
 use Throwable;
 
 class PageController extends Controller
@@ -34,7 +39,6 @@ class PageController extends Controller
         protected PageRepo $pageRepo,
         protected PageQueries $queries,
         protected EntityQueries $entityQueries,
-        protected ReferenceFetcher $referenceFetcher
     ) {
     }
 
@@ -43,7 +47,7 @@ class PageController extends Controller
      *
      * @throws Throwable
      */
-    public function create(string $bookSlug, ?string $chapterSlug = null)
+    public function create(string $bookSlug, ?string $chapterSlug = null): ViewResponse|RedirectResponse
     {
         if ($chapterSlug) {
             $parent = $this->entityQueries->chapters->findVisibleBySlugsOrFail($bookSlug, $chapterSlug);
@@ -71,7 +75,7 @@ class PageController extends Controller
      *
      * @throws ValidationException
      */
-    public function createAsGuest(Request $request, string $bookSlug, ?string $chapterSlug = null)
+    public function createAsGuest(Request $request, string $bookSlug, ?string $chapterSlug = null): RedirectResponse
     {
         $this->validate($request, [
             'name' => ['required', 'string', 'max:255'],
@@ -87,21 +91,22 @@ class PageController extends Controller
 
         $page = $this->pageRepo->getNewDraftPage($parent);
         $this->pageRepo->publishDraft($page, [
-            'name' => $request->get('name'),
+            'name' => $request->input('name'),
         ]);
 
         return redirect($page->getUrl('/edit'));
     }
 
     /**
-     * Show form to continue editing a draft page.
+     * Show a form to continue editing a draft page.
      *
      * @throws NotFoundException
      */
-    public function editDraft(Request $request, string $bookSlug, int $pageId)
+    public function editDraft(Request $request, string $bookSlug, string $pageId): ViewResponse
     {
-        $draft = $this->queries->findVisibleByIdOrFail($pageId);
+        $draft = $this->queries->findVisibleByIdOrFail(intval($pageId));
         $this->checkOwnablePermission(Permission::PageCreate, $draft->getParent());
+        $this->ensureDraftAccess($draft);
 
         $editorData = new PageEditorData($draft, $this->entityQueries, $request->query('editor', ''));
         $this->setPageTitle(trans('entities.pages_edit_draft'));
@@ -115,13 +120,15 @@ class PageController extends Controller
      * @throws NotFoundException
      * @throws ValidationException
      */
-    public function store(Request $request, string $bookSlug, int $pageId)
+    public function store(Request $request, string $bookSlug, string $pageId): RedirectResponse
     {
         $this->validate($request, [
             'name' => ['required', 'string', 'max:255'],
         ]);
-        $draftPage = $this->queries->findVisibleByIdOrFail($pageId);
+
+        $draftPage = $this->queries->findVisibleByIdOrFail(intval($pageId));
         $this->checkOwnablePermission(Permission::PageCreate, $draftPage->getParent());
+        $this->ensureDraftAccess($draftPage);
 
         $page = $this->pageRepo->publishDraft($draftPage, $request->all());
 
@@ -134,14 +141,12 @@ class PageController extends Controller
      *
      * @throws NotFoundException
      */
-    public function show(string $bookSlug, string $pageSlug)
+    public function show(string $bookSlug, string $pageSlug): ViewResponse|RedirectResponse
     {
         try {
             $page = $this->queries->findVisibleBySlugsOrFail($bookSlug, $pageSlug);
         } catch (NotFoundException $e) {
-            $revision = $this->entityQueries->revisions->findLatestVersionBySlugs($bookSlug, $pageSlug);
-            $page = $revision->page ?? null;
-
+            $page = $this->entityQueries->findVisibleByOldSlugs('page', $pageSlug, $bookSlug);
             if (is_null($page)) {
                 throw $e;
             }
@@ -151,11 +156,10 @@ class PageController extends Controller
 
         $pageContent = (new PageContent($page));
         $page->html = $pageContent->render();
-        $pageNav = $pageContent->getNavigation($page->html);
 
-        $sidebarTree = (new BookContents($page->book))->getTree();
+        $bookTree = (new BookContents($page->book))->getTree();
         $commentTree = (new CommentTree($page));
-        $nextPreviousLocator = new NextPreviousContentLocator($page, $sidebarTree);
+        $nextPreviousLocator = new NextPreviousContentLocator($page, $bookTree);
 
         View::incrementFor($page);
         $this->setPageTitle($page->getShortName());
@@ -164,26 +168,27 @@ class PageController extends Controller
             'page'            => $page,
             'book'            => $page->book,
             'current'         => $page,
-            'sidebarTree'     => $sidebarTree,
+            'bookTree'        => $bookTree,
             'commentTree'     => $commentTree,
-            'pageNav'         => $pageNav,
-            'watchOptions'    => new UserEntityWatchOptions(user(), $page),
             'next'            => $nextPreviousLocator->getNext(),
             'previous'        => $nextPreviousLocator->getPrevious(),
-            'referenceCount'  => $this->referenceFetcher->getReferenceCountToEntity($page),
         ]);
     }
 
     /**
-     * Get page from an ajax request.
+     * Get a page from an ajax request.
      *
      * @throws NotFoundException
      */
-    public function getPageAjax(int $pageId)
+    public function getPageAjax(string $pageId): JsonResponse
     {
-        $page = $this->queries->findVisibleByIdOrFail($pageId);
+        $page = $this->queries->findVisibleByIdOrFail(intval($pageId));
         $page->setHidden(array_diff($page->getHidden(), ['html', 'markdown']));
         $page->makeHidden(['book']);
+
+        $filterConfig = HtmlContentFilterConfig::fromConfigString(config('app.content_filtering'));
+        $filter = new HtmlContentFilter($filterConfig);
+        $page->html = $filter->filterString($page->html);
 
         return response()->json($page);
     }
@@ -193,7 +198,7 @@ class PageController extends Controller
      *
      * @throws NotFoundException
      */
-    public function edit(Request $request, string $bookSlug, string $pageSlug)
+    public function edit(Request $request, string $bookSlug, string $pageSlug): ViewResponse
     {
         $page = $this->queries->findVisibleBySlugsOrFail($bookSlug, $pageSlug);
         $this->checkOwnablePermission(Permission::PageUpdate, $page, $page->getUrl());
@@ -214,7 +219,7 @@ class PageController extends Controller
      * @throws ValidationException
      * @throws NotFoundException
      */
-    public function update(Request $request, string $bookSlug, string $pageSlug)
+    public function update(Request $request, string $bookSlug, string $pageSlug): RedirectResponse
     {
         $this->validate($request, [
             'name' => ['required', 'string', 'max:255'],
@@ -231,17 +236,22 @@ class PageController extends Controller
      * Save a draft update as a revision.
      *
      * @throws NotFoundException
+     * @throws PermissionsException
      */
-    public function saveDraft(Request $request, int $pageId)
+    public function saveDraft(Request $request, string $pageId): JsonResponse
     {
-        $page = $this->queries->findVisibleByIdOrFail($pageId);
-        $this->checkOwnablePermission(Permission::PageUpdate, $page);
-
         if (!$this->isSignedIn()) {
-            return $this->jsonError(trans('errors.guests_cannot_save_drafts'), 500);
+            return $this->jsonError(trans('errors.guests_cannot_save_drafts'), 401);
         }
 
-        $draft = $this->pageRepo->updatePageDraft($page, $request->only(['name', 'html', 'markdown']));
+        $page = $this->queries->findVisibleByIdOrFail(intval($pageId));
+        $this->checkOwnablePermission(Permission::PageUpdate, $page);
+
+        if ($page->draft) {
+            $this->ensureDraftAccess($page);
+        }
+
+        $draft = $this->pageRepo->updatePageDraft($page, $request->only(['name', 'html', 'markdown', 'changelog']));
         $warnings = (new PageEditActivity($page))->getWarningMessagesForDraft($draft);
 
         return response()->json([
@@ -257,9 +267,9 @@ class PageController extends Controller
      *
      * @throws NotFoundException
      */
-    public function redirectFromLink(int $pageId)
+    public function redirectFromLink(string $pageId): RedirectResponse
     {
-        $page = $this->queries->findVisibleByIdOrFail($pageId);
+        $page = $this->queries->findVisibleByIdOrFail(intval($pageId));
 
         return redirect($page->getUrl());
     }
@@ -269,7 +279,7 @@ class PageController extends Controller
      *
      * @throws NotFoundException
      */
-    public function showDelete(string $bookSlug, string $pageSlug)
+    public function showDelete(string $bookSlug, string $pageSlug): ViewResponse
     {
         $page = $this->queries->findVisibleBySlugsOrFail($bookSlug, $pageSlug);
         $this->checkOwnablePermission(Permission::PageDelete, $page);
@@ -290,11 +300,14 @@ class PageController extends Controller
      * Show the deletion page for the specified page.
      *
      * @throws NotFoundException
+     * @throws PermissionsException
      */
-    public function showDeleteDraft(string $bookSlug, int $pageId)
+    public function showDeleteDraft(string $bookSlug, string $pageId): ViewResponse
     {
-        $page = $this->queries->findVisibleByIdOrFail($pageId);
+        $page = $this->queries->findVisibleByIdOrFail(intval($pageId));
         $this->checkOwnablePermission(Permission::PageUpdate, $page);
+        $this->ensureDraftAccess($page);
+
         $this->setPageTitle(trans('entities.pages_delete_draft_named', ['pageName' => $page->getShortName()]));
         $usedAsTemplate =
             $this->entityQueries->books->start()->where('default_template_id', '=', $page->id)->count() > 0 ||
@@ -314,7 +327,7 @@ class PageController extends Controller
      * @throws NotFoundException
      * @throws Throwable
      */
-    public function destroy(string $bookSlug, string $pageSlug)
+    public function destroy(string $bookSlug, string $pageSlug): RedirectResponse
     {
         $page = $this->queries->findVisibleBySlugsOrFail($bookSlug, $pageSlug);
         $this->checkOwnablePermission(Permission::PageDelete, $page);
@@ -331,12 +344,14 @@ class PageController extends Controller
      * @throws NotFoundException
      * @throws Throwable
      */
-    public function destroyDraft(string $bookSlug, int $pageId)
+    public function destroyDraft(string $bookSlug, string $pageId): RedirectResponse
     {
-        $page = $this->queries->findVisibleByIdOrFail($pageId);
+        $page = $this->queries->findVisibleByIdOrFail(intval($pageId));
         $book = $page->book;
         $chapter = $page->chapter;
+
         $this->checkOwnablePermission(Permission::PageUpdate, $page);
+        $this->ensureDraftAccess($page);
 
         $this->pageRepo->destroy($page);
 
@@ -352,10 +367,10 @@ class PageController extends Controller
     /**
      * Show a listing of recently created pages.
      */
-    public function showRecentlyUpdated()
+    public function showRecentlyUpdated(): ViewResponse
     {
-        $visibleBelongsScope = function (BelongsTo $query) {
-            $query->scopes('visible');
+        $visibleBelongsScope = function (Relation $relation): void {
+            $relation->scopes('visible');
         };
 
         $pages = $this->queries->visibleForList()
@@ -380,7 +395,7 @@ class PageController extends Controller
      *
      * @throws NotFoundException
      */
-    public function showMove(string $bookSlug, string $pageSlug)
+    public function showMove(string $bookSlug, string $pageSlug): ViewResponse
     {
         $page = $this->queries->findVisibleBySlugsOrFail($bookSlug, $pageSlug);
         $this->checkOwnablePermission(Permission::PageUpdate, $page);
@@ -398,13 +413,13 @@ class PageController extends Controller
      * @throws NotFoundException
      * @throws Throwable
      */
-    public function move(Request $request, string $bookSlug, string $pageSlug)
+    public function move(Request $request, string $bookSlug, string $pageSlug): RedirectResponse
     {
         $page = $this->queries->findVisibleBySlugsOrFail($bookSlug, $pageSlug);
         $this->checkOwnablePermission(Permission::PageUpdate, $page);
         $this->checkOwnablePermission(Permission::PageDelete, $page);
 
-        $entitySelection = $request->get('entity_selection', null);
+        $entitySelection = $request->input('entity_selection', null);
         if ($entitySelection === null || $entitySelection === '') {
             return redirect($page->getUrl());
         }
@@ -427,7 +442,7 @@ class PageController extends Controller
      *
      * @throws NotFoundException
      */
-    public function showCopy(string $bookSlug, string $pageSlug)
+    public function showCopy(string $bookSlug, string $pageSlug): ViewResponse
     {
         $page = $this->queries->findVisibleBySlugsOrFail($bookSlug, $pageSlug);
         session()->flashInput(['name' => $page->name]);
@@ -444,12 +459,12 @@ class PageController extends Controller
      * @throws NotFoundException
      * @throws Throwable
      */
-    public function copy(Request $request, Cloner $cloner, string $bookSlug, string $pageSlug)
+    public function copy(Request $request, Cloner $cloner, string $bookSlug, string $pageSlug): RedirectResponse
     {
         $page = $this->queries->findVisibleBySlugsOrFail($bookSlug, $pageSlug);
         $this->checkOwnablePermission(Permission::PageView, $page);
 
-        $entitySelection = $request->get('entity_selection') ?: null;
+        $entitySelection = $request->input('entity_selection') ?: null;
         $newParent = $entitySelection ? $this->entityQueries->findVisibleByStringIdentifier($entitySelection) : $page->getParent();
 
         if (!$newParent instanceof Book && !$newParent instanceof Chapter) {
@@ -460,10 +475,20 @@ class PageController extends Controller
 
         $this->checkOwnablePermission(Permission::PageCreate, $newParent);
 
-        $newName = $request->get('name') ?: $page->name;
+        $newName = $request->input('name') ?: $page->name;
         $pageCopy = $cloner->clonePage($page, $newParent, $newName);
         $this->showSuccessNotification(trans('entities.pages_copy_success'));
 
         return redirect($pageCopy->getUrl());
+    }
+
+    /**
+     * @throws PermissionsException
+     */
+    protected function ensureDraftAccess(Page $draft): void
+    {
+        if (!$draft->draft || $draft->created_by !== user()->id) {
+            throw new PermissionsException('This page is already published or does not belong to you.');
+        }
     }
 }

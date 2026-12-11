@@ -13,6 +13,8 @@ return [
     'app-name'             => 'BookStack',
     'app-logo'             => '',
     'app-name-header'      => true,
+    // Note: For new instance the app-editor is set to 'wysiwyg2024' via a 2026-11-03 dated migration
+    // The below is to be updated once the new editor is made default at a wider scale.
     'app-editor'           => 'wysiwyg',
     'app-color'            => '#206ea7',
     'app-color-light'      => 'rgba(32,110,167,0.15)',
@@ -32,6 +34,7 @@ return [
     'page-draft-color-dark' => '#a66ce8',
     'app-custom-head'      => false,
     'registration-enabled' => false,
+    'app-homepage-type'    => 'default',
 
     // User-level default settings
     'user' => [
@@ -41,6 +44,7 @@ return [
         'bookshelves_view_type' => env('APP_VIEWS_BOOKSHELVES', 'grid'),
         'bookshelf_view_type'   => env('APP_VIEWS_BOOKSHELF', 'grid'),
         'books_view_type'       => env('APP_VIEWS_BOOKS', 'grid'),
+        'notifications#comment-mentions' => true,
     ],
 
 ];

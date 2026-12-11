@@ -84,6 +84,8 @@ return [
     'status_inactive' => 'Неактивний',
     'never' => 'Ніколи',
     'none' => 'Відсутньо',
+    'move_left' => 'Ліворуч',
+    'move_right' => 'Праворуч',
 
     // Header
     'homepage' => 'Домашня Сторінка',

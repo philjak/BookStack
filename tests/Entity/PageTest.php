@@ -4,6 +4,7 @@ namespace Tests\Entity;
 
 use BookStack\Entities\Models\Book;
 use BookStack\Entities\Models\Page;
+use BookStack\Uploads\Image;
 use Carbon\Carbon;
 use Tests\TestCase;
 
@@ -74,7 +75,7 @@ class PageTest extends TestCase
         $resp = $this->post($book->getUrl("/draft/{$draft->id}"), $details);
         $resp->assertRedirect();
 
-        $this->assertDatabaseHas('pages', [
+        $this->assertDatabaseHasEntityData('page', [
             'markdown' => $details['markdown'],
             'name'     => $details['name'],
             'id'       => $draft->id,
@@ -97,14 +98,14 @@ class PageTest extends TestCase
         $details = [
             'html'    => '<h1>a title</h1>',
             'name'    => 'My page with summary',
-            'summary' => 'Here is my changelog message for a new page!',
+            'changelog' => 'Here is my changelog message for a new page!',
         ];
         $resp = $this->post($book->getUrl("/draft/{$draft->id}"), $details);
         $resp->assertRedirect();
 
         $this->assertDatabaseHas('page_revisions', [
             'page_id' => $draft->id,
-            'summary' => 'Here is my changelog message for a new page!',
+            'changelog' => 'Here is my changelog message for a new page!',
         ]);
 
         $draft->refresh();
@@ -135,140 +136,42 @@ class PageTest extends TestCase
     public function test_page_full_delete_removes_all_revisions()
     {
         $page = $this->entities->page();
-        $page->revisions()->create([
-            'html' => '<p>ducks</p>',
+        $page->updateDrafts()->create([
+            'html' => '<p>dogs</p>',
             'name' => 'my page revision',
-            'type' => 'draft',
         ]);
         $page->revisions()->create([
             'html' => '<p>ducks</p>',
             'name' => 'my page revision',
-            'type' => 'revision',
         ]);
 
-        $this->assertDatabaseHas('page_revisions', [
-            'page_id' => $page->id,
-        ]);
+        $this->assertDatabaseHas('page_revisions', ['page_id' => $page->id]);
+        $this->assertDatabaseHas('page_update_drafts', ['page_id' => $page->id]);
 
         $this->asEditor()->delete($page->getUrl());
         $this->asAdmin()->post('/settings/recycle-bin/empty');
 
-        $this->assertDatabaseMissing('page_revisions', [
-            'page_id' => $page->id,
-        ]);
+        $this->assertDatabaseMissing('page_revisions', ['page_id' => $page->id]);
+        $this->assertDatabaseMissing('page_update_drafts', ['page_id' => $page->id]);
     }
 
-    public function test_page_copy()
+    public function test_page_full_delete_nulls_related_images()
     {
         $page = $this->entities->page();
-        $page->html = '<p>This is some test content</p>';
-        $page->save();
+        $image = Image::factory()->create(['type' => 'gallery', 'uploaded_to' => $page->id]);
 
-        $currentBook = $page->book;
-        $newBook = Book::where('id', '!=', $currentBook->id)->first();
+        $this->asEditor()->delete($page->getUrl());
+        $this->asAdmin()->post('/settings/recycle-bin/empty');
 
-        $resp = $this->asEditor()->get($page->getUrl('/copy'));
-        $resp->assertSee('Copy Page');
-
-        $movePageResp = $this->post($page->getUrl('/copy'), [
-            'entity_selection' => 'book:' . $newBook->id,
-            'name'             => 'My copied test page',
-        ]);
-        $pageCopy = Page::where('name', '=', 'My copied test page')->first();
-
-        $movePageResp->assertRedirect($pageCopy->getUrl());
-        $this->assertTrue($pageCopy->book->id == $newBook->id, 'Page was copied to correct book');
-        $this->assertStringContainsString('This is some test content', $pageCopy->html);
-    }
-
-    public function test_page_copy_with_markdown_has_both_html_and_markdown()
-    {
-        $page = $this->entities->page();
-        $page->html = '<h1>This is some test content</h1>';
-        $page->markdown = '# This is some test content';
-        $page->save();
-        $newBook = Book::where('id', '!=', $page->book->id)->first();
-
-        $this->asEditor()->post($page->getUrl('/copy'), [
-            'entity_selection' => 'book:' . $newBook->id,
-            'name'             => 'My copied test page',
-        ]);
-        $pageCopy = Page::where('name', '=', 'My copied test page')->first();
-
-        $this->assertStringContainsString('This is some test content', $pageCopy->html);
-        $this->assertEquals('# This is some test content', $pageCopy->markdown);
-    }
-
-    public function test_page_copy_with_no_destination()
-    {
-        $page = $this->entities->page();
-        $currentBook = $page->book;
-
-        $resp = $this->asEditor()->get($page->getUrl('/copy'));
-        $resp->assertSee('Copy Page');
-
-        $movePageResp = $this->post($page->getUrl('/copy'), [
-            'name' => 'My copied test page',
+        $this->assertDatabaseMissing('images', [
+            'type' => 'gallery',
+            'uploaded_to' => $page->id,
         ]);
 
-        $pageCopy = Page::where('name', '=', 'My copied test page')->first();
-
-        $movePageResp->assertRedirect($pageCopy->getUrl());
-        $this->assertTrue($pageCopy->book->id == $currentBook->id, 'Page was copied to correct book');
-        $this->assertTrue($pageCopy->id !== $page->id, 'Page copy is not the same instance');
-    }
-
-    public function test_page_can_be_copied_without_edit_permission()
-    {
-        $page = $this->entities->page();
-        $currentBook = $page->book;
-        $newBook = Book::where('id', '!=', $currentBook->id)->first();
-        $viewer = $this->users->viewer();
-
-        $resp = $this->actingAs($viewer)->get($page->getUrl());
-        $resp->assertDontSee($page->getUrl('/copy'));
-
-        $newBook->owned_by = $viewer->id;
-        $newBook->save();
-        $this->permissions->grantUserRolePermissions($viewer, ['page-create-own']);
-        $this->permissions->regenerateForEntity($newBook);
-
-        $resp = $this->actingAs($viewer)->get($page->getUrl());
-        $resp->assertSee($page->getUrl('/copy'));
-
-        $movePageResp = $this->post($page->getUrl('/copy'), [
-            'entity_selection' => 'book:' . $newBook->id,
-            'name'             => 'My copied test page',
+        $this->assertDatabaseHas('images', [
+            'id' => $image->id,
+            'uploaded_to' => null,
         ]);
-        $movePageResp->assertRedirect();
-
-        $this->assertDatabaseHas('pages', [
-            'name'       => 'My copied test page',
-            'created_by' => $viewer->id,
-            'book_id'    => $newBook->id,
-        ]);
-    }
-
-    public function test_old_page_slugs_redirect_to_new_pages()
-    {
-        $page = $this->entities->page();
-
-        // Need to save twice since revisions are not generated in seeder.
-        $this->asAdmin()->put($page->getUrl(), [
-            'name' => 'super test',
-            'html' => '<p></p>',
-        ]);
-
-        $page->refresh();
-        $pageUrl = $page->getUrl();
-
-        $this->put($pageUrl, [
-            'name' => 'super test page',
-            'html' => '<p></p>',
-        ]);
-
-        $this->get($pageUrl)
-            ->assertRedirect("/books/{$page->book->slug}/page/super-test-page");
     }
 
     public function test_page_within_chapter_deletion_returns_to_chapter()
@@ -365,5 +268,30 @@ class PageTest extends TestCase
         $resp->assertRedirect($page->getUrl());
 
         $resp->assertSessionHas('error', 'You do not have permission to access the requested page.');
+    }
+
+    public function test_page_html_content_remains_stable_through_re_edit_and_does_not_create_revision()
+    {
+        $page = $this->entities->page();
+
+        $this->asEditor()->put($page->getUrl(), [
+            'name' => 'Stability Test',
+            'html' => '<table border="1" style="border-collapse: collapse; width: 100%;" border="1"><tbody><tr><td>a</td></tr></tbody></table>',
+        ]);
+        $initialRevisionCount = $page->revisions()->count();
+        $page->refresh();
+
+        // Get the page content from the edit view to ensure we're using the
+        // exact same content which would be loaded into the editor.
+        $editView = $this->get($page->getUrl('/edit'));
+        $htmlContentEncoded = $this->withHtml($editView)->getInnerHtml('textarea#html-editor');
+        $htmlContent = html_entity_decode($htmlContentEncoded);
+
+        $this->asEditor()->put($page->getUrl(), [
+            'name' => 'Stability Test',
+            'html' => $htmlContent,
+        ]);
+
+        $this->assertEquals($initialRevisionCount, $page->revisions()->count());
     }
 }

@@ -8,6 +8,7 @@ return [
 
     'failed' => 'この資格情報は登録されていません。',
     'throttle' => 'ログイン試行回数が制限を超えました。:seconds秒後に再試行してください。',
+    'mfa_throttle' => '多要素認証の試行回数が制限を越えました。:seconds 秒後に再試行してください。',
 
     // Login & Register
     'sign_up' => '新規登録',
@@ -20,6 +21,9 @@ return [
     'username' => 'ユーザ名',
     'email' => 'メールアドレス',
     'password' => 'パスワード',
+    'password_new' => '新しいパスワード',
+    'password_new_confirm' => '新しいパスワード(確認用)',
+    'password_current' => '現在のパスワード(確認用)',
     'password_confirm' => 'パスワード (確認)',
     'password_hint' => '8文字以上で設定する必要があります',
     'forgot_password' => 'パスワードをお忘れですか？',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'アカウントの設定を完了してアクセスするには、今後の訪問時に:appNameにログインするためのパスワードを設定する必要があります。',
     'user_invite_page_confirm_button' => 'パスワードを確定',
     'user_invite_success_login' => 'パスワードが設定されました。設定したパスワードで:appNameにログインできるようになりました！',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => '多要素認証を設定',

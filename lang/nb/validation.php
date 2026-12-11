@@ -16,6 +16,7 @@ return [
     'alpha_num'            => ':attribute kan kun inneholde bokstaver og tall.',
     'array'                => ':attribute må være en liste.',
     'backup_codes'         => 'Den angitte koden er ikke gyldig, eller er allerede benyttet.',
+    'base64_uri_mime'      => 'The :attribute must be a valid base64 URI containing data of :mime mime type.',
     'before'               => ':attribute må være en dato før :date.',
     'between'              => [
         'numeric' => ':attribute må være mellom :min og :max.',
@@ -25,6 +26,7 @@ return [
     ],
     'boolean'              => ':attribute feltet kan bare være sann eller falsk.',
     'confirmed'            => ':attribute bekreftelsen samsvarer ikke.',
+    'current_password'     => 'This does not match your current password.',
     'date'                 => ':attribute er ikke en gyldig dato.',
     'date_format'          => ':attribute samsvarer ikke med :format.',
     'different'            => ':attribute og :other må være forskjellige.',
@@ -106,9 +108,11 @@ return [
     'uploaded'             => 'kunne ikke lastes opp, tjeneren støtter ikke filer av denne størrelsen.',
 
     'zip_file' => 'Attributtet :attribute må henvises til en fil i ZIP.',
+    'zip_file_size' => 'Filen :attribute må ikke overstige :size MB.',
     'zip_file_mime' => 'Attributtet :attribute må referere en fil av typen :validTypes, som ble funnet :foundType.',
     'zip_model_expected' => 'Data objekt forventet, men ":type" funnet.',
     'zip_unique' => 'Attributtet :attribute må være unikt for objekttypen i ZIP.',
+    'zip_files_total_size' => 'The total size of all files in the import must not be more than :size MB',
 
     // Custom validation lines
     'custom' => [

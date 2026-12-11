@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Këto kredenciale nuk përputhen me të dhënat tona.',
     'throttle' => 'Shumë përpjekje për hyrje. Ju lutemi provoni përsëri në :seconds sekonda.',
+    'mfa_throttle' => 'Too many multi-factor verification attempts. Please try again in :seconds seconds.',
 
     // Login & Register
     'sign_up' => 'Regjistrohu',
@@ -20,6 +21,9 @@ return [
     'username' => 'Emri i përdoruesit',
     'email' => 'Email',
     'password' => 'Fjalkalimi',
+    'password_new' => 'New Password',
+    'password_new_confirm' => 'Confirm New Password',
+    'password_current' => 'Confirm Current Password',
     'password_confirm' => 'Konfirmo fjalëkalimin',
     'password_hint' => 'Duhet të jetë të paktën 8 karaktere',
     'forgot_password' => 'Keni harruar fjalëkalimin?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'Për të finalizuar llogarinë tuaj dhe për të fituar akses, duhet të vendosni një fjalëkalim i cili do të përdoret për t\'u kyçur në :appName në vizitat e ardhshme.',
     'user_invite_page_confirm_button' => 'Konfirmo fjalëkalimin',
     'user_invite_success_login' => 'Password set, you should now be able to login using your set password to access :appName!',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Setup Multi-Factor Authentication',

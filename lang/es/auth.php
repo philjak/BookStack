@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Estas credenciales no coinciden con nuestros registros.',
     'throttle' => 'Demasiados intentos de inicio de sesión. Por favor, inténtalo de nuevo en :seconds segundos.',
+    'mfa_throttle' => 'Demasiados intentos de verificación de autenticación en dos pasos. Por favor, inténtalo de nuevo en :seconds segundos.',
 
     // Login & Register
     'sign_up' => 'Registrarse',
@@ -20,6 +21,9 @@ return [
     'username' => 'Usuario',
     'email' => 'Correo electrónico',
     'password' => 'Contraseña',
+    'password_new' => 'Nueva Contraseña',
+    'password_new_confirm' => 'Confirme Nueva Contraseña',
+    'password_current' => 'Confirmar contraseña actual',
     'password_confirm' => 'Confirmar contraseña',
     'password_hint' => 'Debe contener al menos 8 caracteres',
     'forgot_password' => '¿Contraseña olvidada?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'Para finalizar tu cuenta y obtener acceso necesitas establecer una contraseña que se utilizará para iniciar sesión en :appName en futuras visitas.',
     'user_invite_page_confirm_button' => 'Confirmar Contraseña',
     'user_invite_success_login' => 'Contraseña guardada, ¡ahora debería ser capaz de iniciar sesión usando su contraseña establecida para acceder a :appName!',
+
+    // Session
+    'session_refreshing' => 'Actualizando sesión...',
+    'session_refreshing_desc' => 'Tu inicio de sesión está siendo actualizado. Esta pestaña debe cerrarse automáticamente una vez completada.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Configurar Autenticación en Dos Pasos',

@@ -16,6 +16,7 @@ return [
     'alpha_num'            => ':attribute eremuak hizki eta zenbakiak solik izan ditzake.',
     'array'                => ':attribute array bat izan behar da.',
     'backup_codes'         => 'Kode hau ez da baliagarria edo iada erabilia izan da.',
+    'base64_uri_mime'      => 'The :attribute must be a valid base64 URI containing data of :mime mime type.',
     'before'               => ':attribute :date baino berriagoa izan behar da.',
     'between'              => [
         'numeric' => ':min eta :max bitartean egon behar da :attribute.',
@@ -25,6 +26,7 @@ return [
     ],
     'boolean'              => ':attribute true edo false izan behar da.',
     'confirmed'            => ':attribute berrezpena ez da aurkitu.',
+    'current_password'     => 'This does not match your current password.',
     'date'                 => ':attribute ez da baliozko data.',
     'date_format'          => ':attribute ez da :format formatuan aurkitu.',
     'different'            => ':attribute eta :other ezberdinak izan behar dira.',
@@ -106,9 +108,11 @@ return [
     'uploaded'             => 'The file could not be uploaded. The server may not accept files of this size.',
 
     'zip_file' => 'The :attribute needs to reference a file within the ZIP.',
+    'zip_file_size' => 'The file :attribute must not exceed :size MB.',
     'zip_file_mime' => 'The :attribute needs to reference a file of type :validTypes, found :foundType.',
     'zip_model_expected' => 'Data object expected but ":type" found.',
     'zip_unique' => 'The :attribute must be unique for the object type within the ZIP.',
+    'zip_files_total_size' => 'The total size of all files in the import must not be more than :size MB',
 
     // Custom validation lines
     'custom' => [

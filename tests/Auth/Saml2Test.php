@@ -4,6 +4,7 @@ namespace Tests\Auth;
 
 use BookStack\Users\Models\Role;
 use BookStack\Users\Models\User;
+use OneLogin\Saml2\Utils;
 use Tests\TestCase;
 
 class Saml2Test extends TestCase
@@ -36,7 +37,7 @@ class Saml2Test extends TestCase
     public function test_metadata_endpoint_displays_xml_as_expected()
     {
         $req = $this->get('/saml2/metadata');
-        $req->assertHeader('Content-Type', 'text/xml; charset=UTF-8');
+        $req->assertHeader('Content-Type', 'text/xml; charset=utf-8');
         $req->assertSee('md:EntityDescriptor');
         $req->assertSee(url('/saml2/acs'));
     }
@@ -51,7 +52,7 @@ class Saml2Test extends TestCase
 
         $req = $this->get('/saml2/metadata');
         $req->assertOk();
-        $req->assertHeader('Content-Type', 'text/xml; charset=UTF-8');
+        $req->assertHeader('Content-Type', 'text/xml; charset=utf-8');
         $req->assertSee('md:EntityDescriptor');
     }
 
@@ -419,6 +420,29 @@ class Saml2Test extends TestCase
         $acsPost->assertSee('A user with the email user@example.com already exists but with different credentials');
     }
 
+    public function test_login_uses_exact_match_for_external_auth_values()
+    {
+        $this->post('/saml2/login');
+        config()->set(['saml2.onelogin.strict' => false]);
+
+        // Make the user pre-existing in DB with auth_id of different casing
+        User::query()->forceCreate([
+            'email'            => 'otheruser@example.com',
+            'external_auth_id' => 'UsEr',
+            'email_confirmed'  => true,
+            'name'             => 'Barry Scott',
+        ]);
+
+        $this->followingRedirects()->post('/saml2/acs', ['SAMLResponse' => $this->acsPostData]);
+
+        $this->assertTrue($this->isAuthenticated());
+        $this->assertDatabaseHas('users', [
+            'email' => 'user@example.com',
+        ]);
+        $this->assertEquals('user@example.com', user()->email);
+        $this->assertEquals('user', user()->external_auth_id);
+    }
+
     public function test_login_request_contains_expected_default_authncontext()
     {
         $authReq = $this->getAuthnRequest();
@@ -441,6 +465,56 @@ class Saml2Test extends TestCase
         $this->assertStringContainsString('samlp:RequestedAuthnContext', $authReq);
         $this->assertStringContainsString('<saml:AuthnContextClassRef>urn:federation:authentication:windows</saml:AuthnContextClassRef>', $authReq);
         $this->assertStringContainsString('<saml:AuthnContextClassRef>urn:federation:authentication:linux</saml:AuthnContextClassRef>', $authReq);
+    }
+
+    public function test_acs_url_resolution_with_proxy_stripped_sub_path()
+    {
+        $this->runWithEnv(['APP_URL' => 'https://bookstack.local:8001/bs'], function () {
+            $this->withGlobal($_SERVER, [
+                'HTTPS'        => 'on',
+                'HTTP_HOST'    => 'bookstack.local:8001',
+                'SERVER_NAME'  => 'bookstack.local',
+                'SERVER_PORT'  => '8001',
+                'REQUEST_URI'  => '/saml2/acs',
+                'SCRIPT_NAME'  => '/saml2/acs',
+                'PATH_INFO'    => '',
+                'QUERY_STRING' => '',
+            ], function () {
+                Utils::setBaseURL('https://bookstack.local:8001/bs');
+
+                $this->assertSame(
+                    'https://bookstack.local:8001/bs/saml2/acs',
+                    Utils::getSelfRoutedURLNoQuery()
+                );
+            });
+
+            // Reset base to original state
+            Utils::setBaseURL(null);
+        });
+    }
+
+    public function test_acs_url_resolution_without_sub_path()
+    {
+        $this->withGlobal($_SERVER, [
+            'HTTPS'        => 'on',
+            'HTTP_HOST'    => 'bookstack.local:8001',
+            'SERVER_NAME'  => 'bookstack.local',
+            'SERVER_PORT'  => '8001',
+            'REQUEST_URI'  => '/saml2/acs',
+            'SCRIPT_NAME'  => '/saml2/acs',
+            'PATH_INFO'    => '',
+            'QUERY_STRING' => '',
+        ], function () {
+            Utils::setBaseURL('http://localhost');
+
+            $this->assertSame(
+                'http://localhost/saml2/acs',
+                Utils::getSelfRoutedURLNoQuery()
+            );
+        });
+
+        // Reset base to original state
+        Utils::setBaseURL(null);
     }
 
     protected function getAuthnRequest(): string

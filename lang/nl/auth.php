@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Deze inloggegevens zijn niet bij ons bekend.',
     'throttle' => 'Te veel inlogpogingen! Probeer het opnieuw na :seconds seconden.',
+    'mfa_throttle' => 'Te veel pogingen om te verifiëren met meervoudige verificatie. Probeer het opnieuw na :seconds seconden.',
 
     // Login & Register
     'sign_up' => 'Registreer',
@@ -20,6 +21,9 @@ return [
     'username' => 'Gebruikersnaam',
     'email' => 'E-mail',
     'password' => 'Wachtwoord',
+    'password_new' => 'Nieuw Wachtwoord',
+    'password_new_confirm' => 'Bevestig Nieuw Wachtwoord',
+    'password_current' => 'Bevestig Huidig Wachtwoord',
     'password_confirm' => 'Wachtwoord Bevestigen',
     'password_hint' => 'Moet uit minstens 8 tekens bestaan',
     'forgot_password' => 'Wachtwoord vergeten?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'Om je registratie af te ronden en toegang te krijgen moet je een wachtwoord instellen dat gebruikt zal worden om in te loggen op :appName bij toekomstige bezoeken.',
     'user_invite_page_confirm_button' => 'Wachtwoord Bevestigen',
     'user_invite_success_login' => 'Wachtwoord ingesteld, je zou nu moeten kunnen inloggen met je ingestelde wachtwoord om toegang te krijgen tot :appName!',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Meervoudige verificatie instellen',

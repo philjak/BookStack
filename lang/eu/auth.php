@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Kredentzial hauek ez dira egokiak.',
     'throttle' => 'Login saiakera kopurua pasa duzu. Mesedez, saiatu berriz :seconds segundu barru.',
+    'mfa_throttle' => 'Too many multi-factor verification attempts. Please try again in :seconds seconds.',
 
     // Login & Register
     'sign_up' => 'Izena eman',
@@ -20,6 +21,9 @@ return [
     'username' => 'Erabiltzaile izena',
     'email' => 'Eposta',
     'password' => 'Pasahitza',
+    'password_new' => 'New Password',
+    'password_new_confirm' => 'Confirm New Password',
+    'password_current' => 'Confirm Current Password',
     'password_confirm' => 'Berretsi pasahitza',
     'password_hint' => 'Gutxienez 8 karaktere izan behar ditu',
     'forgot_password' => 'Pasahitza ahaztu duzu?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'To finalise your account and gain access you need to set a password which will be used to log-in to :appName on future visits.',
     'user_invite_page_confirm_button' => 'Berretsi pasahitza',
     'user_invite_success_login' => 'Password set, you should now be able to login using your set password to access :appName!',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Setup Multi-Factor Authentication',

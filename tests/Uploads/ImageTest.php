@@ -5,6 +5,8 @@ namespace Tests\Uploads;
 use BookStack\Entities\Repos\PageRepo;
 use BookStack\Uploads\Image;
 use BookStack\Uploads\ImageService;
+use BookStack\Uploads\UserAvatars;
+use BookStack\Users\Models\Role;
 use Illuminate\Support\Str;
 use Tests\TestCase;
 
@@ -32,6 +34,66 @@ class ImageTest extends TestCase
             'updated_by'  => $admin->id,
             'name'        => $imgDetails['name'],
         ]);
+    }
+
+    public function test_gallery_image_upload_requires_page_update_permission()
+    {
+        $page = $this->entities->page();
+        $editor = $this->users->editor();
+        /** @var Role $editorRole */
+        $editorRole = $editor->roles()->first();
+        $this->actingAs($editor);
+
+        $this->permissions->disableEntityInheritedPermissions($page);
+        $this->permissions->setEntityPermissionsForRole($page, ['view'], $editorRole);
+
+        $file = $this->files->uploadedImage('my-image.png', '');
+        $resp = $this->call('POST', '/images/gallery', ['uploaded_to' => $page->id], [], ['file' => $file], ['CONTENT_TYPE' => 'image/png']);
+        $this->assertPermissionError($resp);
+
+        $this->permissions->setEntityPermissionsForRole($page, ['view', 'update'], $editorRole);
+
+        $resp = $this->call('POST', '/images/gallery', ['uploaded_to' => $page->id], [], ['file' => $file], ['CONTENT_TYPE' => 'image/png']);
+        $resp->assertSuccessful();
+    }
+
+    public function test_image_upload_with_page_reference_requires_visibility_and_update_permissions_of_target_page()
+    {
+        $page = $this->entities->page();
+        $editor = $this->users->editor();
+
+        $this->permissions->disableEntityInheritedPermissions($page);
+        $this->actingAs($editor);
+
+        $resp = $this->files->uploadGalleryImage($this, 'test-image.png', $page->id);
+        $resp->assertStatus(404);
+
+        $this->permissions->setEntityPermissionsForRole($page, ['view'], $editor->roles()->first());
+
+        $resp = $this->files->uploadGalleryImage($this, 'test-image.png', $page->id);
+        $this->assertPermissionError($resp);
+
+        $this->permissions->setEntityPermissionsForRole($page, ['view', 'update'], $editor->roles()->first());
+
+        $resp = $this->files->uploadGalleryImage($this, 'test-image.png', $page->id);
+        $resp->assertStatus(200);
+
+        $this->files->deleteAtRelativePath($resp->json('path'));
+    }
+
+    public function test_image_upload_with_page_reference_requires_page_to_exist()
+    {
+        $page = $this->entities->page();
+        $this->entities->destroy($page);
+
+        $editor = $this->users->editor();
+        $this->actingAs($editor);
+
+        $resp = $this->files->uploadGalleryImage($this, 'test-image.png', $page->id);
+        $resp->assertStatus(404);
+
+        $resp = $this->files->uploadGalleryImage($this, 'test-image.png', 0);
+        $resp->assertStatus(404);
     }
 
     public function test_image_display_thumbnail_generation_does_not_increase_image_size()
@@ -73,6 +135,10 @@ class ImageTest extends TestCase
 
     public function test_image_display_thumbnail_generation_for_animated_avif_images_uses_original_file()
     {
+        if ((gd_info()['AVIF Support'] ?? false) !== true) {
+            $this->markTestSkipped('imageavif() is not available');
+        }
+
         $page = $this->entities->page();
         $admin = $this->users->admin();
         $this->actingAs($admin);
@@ -103,6 +169,38 @@ class ImageTest extends TestCase
             'type' => 'gallery',
             'name' => $newName,
         ]);
+    }
+
+    public function test_image_edit_fails_to_return_if_page_is_in_recycle_bin()
+    {
+        $this->asEditor();
+        $page = $this->entities->page();
+
+        $this->files->uploadGalleryImageToPage($this, $page);
+        $image = Image::query()->where('type', '=', 'gallery')->where('uploaded_to', '=', $page->id)->first();
+
+        $this->entities->sendToRecycleBin($page);
+
+        $resp = $this->get("/images/edit/{$image->id}");
+        $resp->assertStatus(404);
+    }
+
+    public function test_image_edit_fails_if_page_is_another_users_initial_draft()
+    {
+        $this->asEditor();
+        $admin = $this->users->admin();
+        $page = $this->entities->page();
+
+        $this->files->uploadGalleryImageToPage($this, $page);
+        $image = Image::query()->where('type', '=', 'gallery')->where('uploaded_to', '=', $page->id)->first();
+
+        $page->draft = true;
+        $page->created_by = $admin->id;
+        $page->owned_by = $admin->id;
+        $page->save();
+
+        $resp = $this->get("/images/edit/{$image->id}");
+        $resp->assertStatus(404);
     }
 
     public function test_image_file_update()
@@ -176,6 +274,121 @@ class ImageTest extends TestCase
             ]);
 
         $this->files->deleteAtRelativePath($relPath);
+    }
+
+    public function test_image_file_update_fails_if_page_is_in_recycle_bin()
+    {
+        $this->asEditor();
+        $page = $this->entities->page();
+
+        $this->files->uploadGalleryImageToPage($this, $page);
+        $image = Image::query()->where('type', '=', 'gallery')->where('uploaded_to', '=', $page->id)->first();
+
+        $this->entities->sendToRecycleBin($page);
+
+        $newUpload = $this->files->uploadedImage('updated-image.jpg', 'compressed.png');
+        $resp = $this->call('PUT', "/images/{$image->id}/file", [], [], ['file' => $newUpload]);
+
+        $resp->assertStatus(404);
+    }
+
+    public function test_image_file_update_fails_if_page_is_another_users_initial_draft()
+    {
+        $this->asEditor();
+        $admin = $this->users->admin();
+        $page = $this->entities->page();
+
+        $this->files->uploadGalleryImageToPage($this, $page);
+        $image = Image::query()->where('type', '=', 'gallery')->where('uploaded_to', '=', $page->id)->first();
+
+        $page->draft = true;
+        $page->created_by = $admin->id;
+        $page->owned_by = $admin->id;
+        $page->save();
+
+        $newUpload = $this->files->uploadedImage('updated-image.jpg', 'compressed.png');
+        $resp = $this->call('PUT', "/images/{$image->id}/file", [], [], ['file' => $newUpload]);
+
+        $resp->assertStatus(404);
+    }
+
+    public function test_image_file_update_requires_related_page_update_permission()
+    {
+        $editor = $this->users->editor();
+        $this->actingAs($editor);
+        /** @var Role $editorRole */
+        $editorRole = $editor->roles()->first();
+        $page = $this->entities->page();
+
+        $this->files->uploadGalleryImageToPage($this, $page);
+        $image = Image::query()->where('type', '=', 'gallery')->where('uploaded_to', '=', $page->id)->first();
+
+        $this->permissions->disableEntityInheritedPermissions($page);
+        $this->permissions->setEntityPermissionsForRole($page, ['view'], $editorRole);
+
+        $newUpload = $this->files->uploadedImage('replacement.png');
+        $resp = $this->call('PUT', "/images/{$image->id}/file", [], [], ['file' => $newUpload]);
+        $this->assertPermissionError($resp);
+
+        $this->permissions->setEntityPermissionsForRole($page, ['view', 'update'], $editorRole);
+
+        $resp = $this->call('PUT', "/images/{$image->id}/file", [], [], ['file' => $newUpload]);
+        $resp->assertSuccessful();
+    }
+
+    public function test_image_update_fails_if_page_is_in_recycle_bin()
+    {
+        $this->asEditor();
+        $page = $this->entities->page();
+
+        $this->files->uploadGalleryImageToPage($this, $page);
+        $image = Image::query()->where('type', '=', 'gallery')->where('uploaded_to', '=', $page->id)->first();
+
+        $this->entities->sendToRecycleBin($page);
+
+        $resp = $this->put("/images/{$image->id}", ['name' => 'Updated image name']);
+        $resp->assertStatus(404);
+    }
+
+    public function test_image_update_fails_if_page_is_another_users_initial_draft()
+    {
+        $this->asEditor();
+        $admin = $this->users->admin();
+        $page = $this->entities->page();
+
+        $this->files->uploadGalleryImageToPage($this, $page);
+        $image = Image::query()->where('type', '=', 'gallery')->where('uploaded_to', '=', $page->id)->first();
+
+        $page->draft = true;
+        $page->created_by = $admin->id;
+        $page->owned_by = $admin->id;
+        $page->save();
+
+        $resp = $this->put("/images/{$image->id}", ['name' => 'Updated image name']);
+        $resp->assertStatus(404);
+    }
+
+    public function test_update_requires_related_page_update_permission()
+    {
+        $editor = $this->users->editor();
+        $this->actingAs($editor);
+        /** @var Role $editorRole */
+        $editorRole = $editor->roles()->first();
+        $page = $this->entities->page();
+
+        $this->files->uploadGalleryImageToPage($this, $page);
+        $image = Image::query()->where('type', '=', 'gallery')->where('uploaded_to', '=', $page->id)->first();
+
+        $this->permissions->disableEntityInheritedPermissions($page);
+        $this->permissions->setEntityPermissionsForRole($page, ['view'], $editorRole);
+
+        $resp = $this->put("/images/{$image->id}", ['name' => 'Updated image name']);
+        $this->assertPermissionError($resp);
+
+        $this->permissions->setEntityPermissionsForRole($page, ['view', 'update'], $editorRole);
+
+        $resp = $this->put("/images/{$image->id}", ['name' => 'Updated image name']);
+        $resp->assertSuccessful();
     }
 
     public function test_gallery_get_list_format()
@@ -423,29 +636,6 @@ class ImageTest extends TestCase
         }
     }
 
-    public function test_secure_images_not_tracked_in_session_history()
-    {
-        config()->set('filesystems.images', 'local_secure');
-        $this->asEditor();
-        $page = $this->entities->page();
-        $result = $this->files->uploadGalleryImageToPage($this, $page);
-        $expectedPath = storage_path($result['path']);
-        $this->assertFileExists($expectedPath);
-
-        $this->get('/books');
-        $this->assertEquals(url('/books'), session()->previousUrl());
-
-        $resp = $this->get($result['path']);
-        $resp->assertOk();
-        $resp->assertHeader('Content-Type', 'image/png');
-
-        $this->assertEquals(url('/books'), session()->previousUrl());
-
-        if (file_exists($expectedPath)) {
-            unlink($expectedPath);
-        }
-    }
-
     public function test_system_images_remain_public_with_local_secure_restricted()
     {
         config()->set('filesystems.images', 'local_secure_restricted');
@@ -461,6 +651,26 @@ class ImageTest extends TestCase
         if (file_exists($expectedPath)) {
             unlink($expectedPath);
         }
+    }
+
+    public function test_avatar_images_visible_only_when_public_access_enabled_with_local_secure_restricted()
+    {
+        config()->set('filesystems.images', 'local_secure_restricted');
+        $user = $this->users->admin();
+        $avatars = $this->app->make(UserAvatars::class);
+        $avatars->assignToUserFromExistingData($user, $this->files->pngImageData(), 'png');
+
+        $avatarUrl = $user->getAvatar();
+
+        $resp = $this->get($avatarUrl);
+        $resp->assertRedirect('/login');
+
+        $this->permissions->makeAppPublic();
+
+        $resp = $this->get($avatarUrl);
+        $resp->assertOk();
+
+        $this->files->deleteAtRelativePath($user->avatar->path);
     }
 
     public function test_secure_restricted_images_inaccessible_without_relation_permission()
@@ -481,6 +691,38 @@ class ImageTest extends TestCase
 
         $resp = $this->get($expectedUrl);
         $resp->assertNotFound();
+
+        if (file_exists($expectedPath)) {
+            unlink($expectedPath);
+        }
+    }
+
+    public function test_secure_restricted_images_accessible_with_public_guest_access()
+    {
+        config()->set('filesystems.images', 'local_secure_restricted');
+        $this->permissions->makeAppPublic();
+
+        $this->asEditor();
+        $page = $this->entities->page();
+        $this->files->uploadGalleryImageToPage($this, $page);
+        $image = Image::query()->where('type', '=', 'gallery')
+            ->where('uploaded_to', '=', $page->id)
+            ->first();
+
+        $expectedUrl = url($image->path);
+        $expectedPath = storage_path($image->path);
+        auth()->logout();
+
+        $this->get($expectedUrl)->assertOk();
+
+        $this->permissions->setEntityPermissions($page, [], []);
+
+        $resp = $this->get($expectedUrl);
+        $resp->assertNotFound();
+
+        $this->permissions->setEntityPermissions($page, ['view'], [Role::getSystemRole('public')]);
+
+        $this->get($expectedUrl)->assertOk();
 
         if (file_exists($expectedPath)) {
             unlink($expectedPath);
@@ -589,6 +831,61 @@ class ImageTest extends TestCase
         $this->assertFalse(file_exists(public_path($relPath)), 'Uploaded image has not been deleted as expected');
     }
 
+    public function test_image_delete_fails_if_page_is_in_recycle_bin()
+    {
+        $this->asEditor();
+        $page = $this->entities->page();
+
+        $this->files->uploadGalleryImageToPage($this, $page);
+        $image = Image::query()->where('type', '=', 'gallery')->where('uploaded_to', '=', $page->id)->first();
+
+        $this->entities->sendToRecycleBin($page);
+
+        $resp = $this->delete("/images/{$image->id}");
+        $resp->assertStatus(404);
+    }
+
+    public function test_image_delete_fails_if_page_is_another_users_initial_draft()
+    {
+        $this->asEditor();
+        $admin = $this->users->admin();
+        $page = $this->entities->page();
+
+        $this->files->uploadGalleryImageToPage($this, $page);
+        $image = Image::query()->where('type', '=', 'gallery')->where('uploaded_to', '=', $page->id)->first();
+
+        $page->draft = true;
+        $page->created_by = $admin->id;
+        $page->owned_by = $admin->id;
+        $page->save();
+
+        $resp = $this->delete("/images/{$image->id}");
+        $resp->assertStatus(404);
+    }
+
+    public function test_image_delete_requires_permission_to_update_related_page()
+    {
+        $editor = $this->users->editor();
+        /** @var Role $editorRole */
+        $editorRole = $editor->roles()->first();
+        $this->actingAs($editor);
+        $page = $this->entities->page();
+
+        $this->files->uploadGalleryImageToPage($this, $page);
+        $image = Image::query()->where('type', '=', 'gallery')->where('uploaded_to', '=', $page->id)->first();
+
+        $this->permissions->disableEntityInheritedPermissions($page);
+        $this->permissions->setEntityPermissionsForRole($page, ['view'], $editorRole);
+
+        $resp = $this->delete("/images/{$image->id}");
+        $this->assertPermissionError($resp);
+
+        $this->permissions->setEntityPermissionsForRole($page, ['view', 'update'], $editorRole);
+
+        $resp = $this->delete("/images/{$image->id}");
+        $resp->assertSuccessful();
+    }
+
     public function test_image_manager_delete_button_only_shows_with_permission()
     {
         $page = $this->entities->page();
@@ -613,6 +910,34 @@ class ImageTest extends TestCase
         $this->withHtml($resp)->assertElementExists('button#image-manager-delete');
 
         $this->files->deleteAtRelativePath($relPath);
+    }
+
+    public function test_image_manager_upload_options_only_shown_with_permission()
+    {
+        $page = $this->entities->page();
+        $editor = $this->users->editor();
+
+        $resp = $this->actingAs($editor)->get($page->getUrl('/edit'));
+        $this->withHtml($resp)->assertElementExists('[refs~="image-manager@uploadButton"]');
+        $this->withHtml($resp)->assertElementExists('[refs="image-manager@dropzoneContainer"]');
+        $resp->assertDontSee('You do not have permission to upload new images.');
+
+        // Viewer with page-update permission but no image-create-all permission
+        $viewer = $this->users->viewer();
+        $this->permissions->setEntityPermissionsForRole($page, ['view', 'update'], $viewer->roles()->first());
+
+        $resp = $this->actingAs($viewer)->get($page->getUrl('/edit'));
+        $this->withHtml($resp)->assertElementNotExists('[refs~="image-manager@uploadButton"]');
+        $this->withHtml($resp)->assertElementNotExists('[refs="image-manager@dropzoneContainer"]');
+        $resp->assertSee('You do not have permission to upload new images.');
+
+        // Grant image-create-all, upload options should now be enabled
+        $this->permissions->grantUserRolePermissions($viewer, ['image-create-all']);
+
+        $resp = $this->actingAs($viewer)->get($page->getUrl('/edit'));
+        $this->withHtml($resp)->assertElementExists('[refs~="image-manager@uploadButton"]');
+        $this->withHtml($resp)->assertElementExists('[refs="image-manager@dropzoneContainer"]');
+        $resp->assertDontSee('You do not have permission to upload new images.');
     }
 
     public function test_image_manager_regen_thumbnails()
@@ -662,15 +987,15 @@ class ImageTest extends TestCase
         $galleryFileSize = filesize($galleryThumbPath);
 
         // Basic scan of GIF content to check frame count
-        $originalFrameCount = count(explode("\x00\x21\xF9", file_get_contents($originalFile)));
-        $galleryFrameCount = count(explode("\x00\x21\xF9", file_get_contents($galleryThumbPath)));
+        $originalFrameCount = count(explode("\x00\x21\xF9", file_get_contents($originalFile))) - 1;
+        $galleryFrameCount = count(explode("\x00\x21\xF9", file_get_contents($galleryThumbPath))) - 1;
 
         $this->files->deleteAtRelativePath($relPath);
         $this->files->deleteAtRelativePath($galleryThumbRelPath);
 
         $this->assertNotEquals($originalFileSize, $galleryFileSize);
-        $this->assertEquals(3, $originalFrameCount);
-        $this->assertEquals(1, $galleryFrameCount);
+        $this->assertEquals(2, $originalFrameCount);
+        $this->assertLessThan(2, $galleryFrameCount);
     }
 
     protected function getTestProfileImage()
@@ -745,7 +1070,7 @@ class ImageTest extends TestCase
         $pageRepo->update($page, [
             'name'    => $page->name,
             'html'    => $page->html . "<img src=\"{$image->url}\">",
-            'summary' => '',
+            'changelog' => '',
         ]);
 
         // Ensure no images are reported as deletable
@@ -757,7 +1082,7 @@ class ImageTest extends TestCase
         $pageRepo->update($page, [
             'name'    => $page->name,
             'html'    => '<p>Hello</p>',
-            'summary' => '',
+            'changelog' => '',
         ]);
 
         // Ensure revision images are picked up okay
