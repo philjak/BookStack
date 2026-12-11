@@ -16,6 +16,7 @@ return [
     'alpha_num'            => 'Rhaid ir :attribute cynnwys llythrennau a rhifau yn unig.',
     'array'                => 'Rhaid i :attribute fod yn array.',
     'backup_codes'         => 'Nid yw\'r cod a ddarparwyd yn ddilys neu mae eisoes wedi\'i ddefnyddio.',
+    'base64_uri_mime'      => 'The :attribute must be a valid base64 URI containing data of :mime mime type.',
     'before'               => 'Rhaid i\'r :attribute bod yn dyddiad cyn :date.',
     'between'              => [
         'numeric' => 'Rhaid i\'r :attribute bod rhwng :min a :max.',
@@ -25,6 +26,7 @@ return [
     ],
     'boolean'              => 'Rhaid i :attribute fod yn wir neu ddim.',
     'confirmed'            => 'Dydi\'r cadarnhad :attribute ddim yn cydfynd.',
+    'current_password'     => 'This does not match your current password.',
     'date'                 => 'Nid yw\'r :attribute yn dyddiad dilys.',
     'date_format'          => 'Nid yw\'r :attribute yn cydfynd ar format :format.',
     'different'            => 'Rhaid i :attribute a :other bod yn wahanol.',
@@ -106,9 +108,11 @@ return [
     'uploaded'             => 'Nid oedd modd uwchlwytho’r ffeil. Efallai na fydd y gweinydd yn derbyn ffeiliau o\'r maint hwn.',
 
     'zip_file' => 'Mae\'r :attribute angen cyfeirio at ffeil yn y ZIP.',
+    'zip_file_size' => 'The file :attribute must not exceed :size MB.',
     'zip_file_mime' => 'Mae\'r :attribute angen cyfeirio at ffeil o fath :valid Types, sydd wedi\'i ffeindio :foundType.',
     'zip_model_expected' => 'Dyswgyl am wrthrych data ond wedi ffeindio ":type".',
     'zip_unique' => 'Mae rhaid y :attribute fod yn unigol i\'r fath o wrthrych yn y ZIP.',
+    'zip_files_total_size' => 'The total size of all files in the import must not be more than :size MB',
 
     // Custom validation lines
     'custom' => [

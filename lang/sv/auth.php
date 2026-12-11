@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Uppgifterna stämmer inte överens med våra register.',
     'throttle' => 'För många inloggningsförsök. Prova igen om :seconds sekunder.',
+    'mfa_throttle' => 'För många försök till multifaktorverifiering. Försök igen om :seconds sekunder.',
 
     // Login & Register
     'sign_up' => 'Skapa konto',
@@ -20,6 +21,9 @@ return [
     'username' => 'Användarnamn',
     'email' => 'E-post',
     'password' => 'Lösenord',
+    'password_new' => 'Nytt lösenord',
+    'password_new_confirm' => 'Bekräfta nytt lösenord',
+    'password_current' => 'Bekräfta nuvarande lösenord',
     'password_confirm' => 'Bekräfta lösenord',
     'password_hint' => 'Måste vara minst 8 tecken',
     'forgot_password' => 'Glömt lösenord?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'För att slutföra ditt konto och få åtkomst måste du ange ett lösenord som kommer att användas för att logga in på :appName vid framtida besök.',
     'user_invite_page_confirm_button' => 'Bekräfta lösenord',
     'user_invite_success_login' => 'Lösenord inställt, du bör nu kunna logga in med ditt inställda lösenord för att komma åt :appName!',
+
+    // Session
+    'session_refreshing' => 'Uppdaterar sessionen…',
+    'session_refreshing_desc' => 'Din inloggningssession uppdateras. Fliken bör stängas automatiskt när det är klart.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Konfigurera multifaktorsautentisering',

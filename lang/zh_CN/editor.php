@@ -48,7 +48,7 @@ return [
     'superscript' => '上标',
     'subscript' => '下标',
     'text_color' => '文本颜色',
-    'highlight_color' => 'Highlight color',
+    'highlight_color' => '高亮颜色',
     'custom_color' => '自定义颜色',
     'remove_color' => '移除颜色',
     'background_color' => '背景色',
@@ -163,8 +163,8 @@ return [
     'toggle_label' => '切换标签',
 
     // About view
-    'about' => '关于编辑器',
-    'about_title' => '关于所见即所得（WYSIWYG）编辑器',
+    'about' => 'Editor information & shortcuts',
+    'about_title' => 'Editor Information & Shortcuts',
     'editor_license' => '编辑器许可证与版权信息',
     'editor_lexical_license' => '该编辑器是 :lexicalLink 的一个分支构建的，并根据 MIT 许可证进行分发.',
     'editor_lexical_license_link' => '许可证详细信息请点击此处',

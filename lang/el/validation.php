@@ -16,6 +16,7 @@ return [
     'alpha_num'            => 'Tο :attribute μπορεί να περιλαμβάνει μόνο γράμματα και αριθμούς.',
     'array'                => 'Το :attribute πρέπει να είναι πίνακας.',
     'backup_codes'         => 'Ο παρεχόμενος κωδικός δεν είναι έγκυρος ή έχει ήδη χρησιμοποιηθεί.',
+    'base64_uri_mime'      => 'The :attribute must be a valid base64 URI containing data of :mime mime type.',
     'before'               => 'Tο :attribute πρέπει να είναι μια ημερομηνία πριν από :date.',
     'between'              => [
         'numeric' => 'Το :attribute πρέπει να είναι μεταξύ :min και :max.',
@@ -25,6 +26,7 @@ return [
     ],
     'boolean'              => 'Το πεδίο :attribute πρέπει να είναι σωστό ή λάθος.',
     'confirmed'            => 'Η επιβεβαίωση του :attribute δεν ταιριάζει.',
+    'current_password'     => 'This does not match your current password.',
     'date'                 => 'Το :attribute δεν έχει έγκυρη ημερομηνία.',
     'date_format'          => 'Το :attribute δεν ταιριάζει με τη μορφή :format.',
     'different'            => 'Τα πεδία :attribute και :other πρέπει να είναι διαφορετικά.',
@@ -106,9 +108,11 @@ return [
     'uploaded'             => 'Δεν ήταν δυνατή η αποστολή του αρχείου. Ο διακομιστής ενδέχεται να μην δέχεται αρχεία αυτού του μεγέθους.',
 
     'zip_file' => 'Το :attribute πρέπει να παραπέμπει σε ένα αρχείο εντός του ZIP.',
+    'zip_file_size' => 'The file :attribute must not exceed :size MB.',
     'zip_file_mime' => 'Το :attribute πρέπει να αναφέρεται σε αρχείο τύπου :validTypes, βρέθηκε :foundType.',
     'zip_model_expected' => 'Αναμενόταν αντικείμενο δεδομένων, αλλά ":type" βρέθηκε.',
     'zip_unique' => 'Το :attribute πρέπει να είναι μοναδικό για τον τύπο αντικειμένου εντός του ZIP.',
+    'zip_files_total_size' => 'The total size of all files in the import must not be more than :size MB',
 
     // Custom validation lines
     'custom' => [

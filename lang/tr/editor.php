@@ -13,7 +13,7 @@ return [
     'cancel' => 'İptal',
     'save' => 'Kaydet',
     'close' => 'Kapat',
-    'apply' => 'Apply',
+    'apply' => 'Uygula',
     'undo' => 'Geri al',
     'redo' => 'Yeniden yap',
     'left' => 'Sol',
@@ -163,8 +163,8 @@ return [
     'toggle_label' => 'Etiketleri aç/kapa',
 
     // About view
-    'about' => 'Editör hakkında',
-    'about_title' => 'WYSIWYG editor hakkında',
+    'about' => 'Editor information & shortcuts',
+    'about_title' => 'Editor Information & Shortcuts',
     'editor_license' => 'Editor Lisans ve Telif Hakkı',
     'editor_lexical_license' => 'This editor is built as a fork of :lexicalLink which is distributed under the MIT license.',
     'editor_lexical_license_link' => 'Full license details can be found here.',

@@ -163,8 +163,8 @@ return [
     'toggle_label' => 'Label umschalten',
 
     // About view
-    'about' => 'Über den Editor',
-    'about_title' => 'Über den WYSIWYG-Editor',
+    'about' => 'Editor information & shortcuts',
+    'about_title' => 'Editor Information & Shortcuts',
     'editor_license' => 'Editorlizenz & Copyright',
     'editor_lexical_license' => 'Dieser Editor wurde mithilfe von :lexicalLink erstellt, der unter der MIT-Lizenz bereitgestellt wird.',
     'editor_lexical_license_link' => 'Vollständige Lizenzdetails finden Sie hier.',
@@ -173,9 +173,9 @@ return [
     'save_continue' => 'Speichern & Fortfahren',
     'callouts_cycle' => '(Drücken Sie weiter, um durch Typen umzuschalten)',
     'link_selector' => 'Inhalt verlinken',
-    'shortcuts' => 'Verknüpfungen',
-    'shortcut' => 'Verknüpfung',
-    'shortcuts_intro' => 'Die folgenden Verknüpfungen sind im Editor verfügbar:',
+    'shortcuts' => 'Tastenkombinationen',
+    'shortcut' => 'Tastenkombination',
+    'shortcuts_intro' => 'Die folgenden Tastenkombinationen sind im Editor verfügbar:',
     'windows_linux' => '(Windows/Linux)',
     'mac' => '(Mac)',
     'description' => 'Beschreibung',

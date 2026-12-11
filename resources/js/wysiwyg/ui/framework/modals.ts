@@ -14,6 +14,7 @@ export interface EditorFormModalDefinition extends EditorModalDefinition {
 export class EditorFormModal extends EditorContainerUiElement {
     protected definition: EditorFormModalDefinition;
     protected key: string;
+    protected originalFocus: Element|null = null;
 
     constructor(definition: EditorFormModalDefinition, key: string) {
         super([new EditorForm(definition.form)]);
@@ -22,6 +23,7 @@ export class EditorFormModal extends EditorContainerUiElement {
     }
 
     show(defaultValues: Record<string, string>) {
+        this.originalFocus = document.activeElement as Element;
         const dom = this.getDOMElement();
         document.body.append(dom);
 
@@ -31,11 +33,25 @@ export class EditorFormModal extends EditorContainerUiElement {
         form.setOnSuccessfulSubmit(this.hide.bind(this));
 
         this.getContext().manager.setModalActive(this.key, this);
+
+        const focused = form.focusOnFirst();
+        if (!focused) {
+            const focusable = dom.querySelector('[tabindex="-1"]');
+            if (focusable instanceof HTMLElement) {
+                focusable.focus();
+            }
+        }
     }
 
     hide() {
         this.getContext().manager.setModalInactive(this.key);
         this.teardown();
+
+        if (this.originalFocus === this.getContext().editorDOM) {
+            this.getContext().editor.focus();
+        } else if (this.originalFocus instanceof HTMLElement && this.originalFocus.isConnected) {
+            this.originalFocus.focus();
+        }
     }
 
     getForm(): EditorForm {
@@ -51,9 +67,9 @@ export class EditorFormModal extends EditorContainerUiElement {
         closeButton.innerHTML = closeIcon;
         closeButton.addEventListener('click', this.hide.bind(this));
 
-        const modal = el('div', {class: 'editor-modal editor-form-modal'}, [
+        const modal = el('div', {class: 'editor-modal editor-form-modal', role: 'dialog', 'aria-labelledby': `editor-modal-title-${this.key}`}, [
             el('div', {class: 'editor-modal-header'}, [
-                el('div', {class: 'editor-modal-title'}, [this.trans(this.definition.title)]),
+                el('div', {class: 'editor-modal-title', tabindex: '-1', id: `editor-modal-title-${this.key}`}, [this.trans(this.definition.title)]),
                 closeButton,
             ]),
             el('div', {class: 'editor-modal-body'}, [
@@ -63,8 +79,27 @@ export class EditorFormModal extends EditorContainerUiElement {
 
         const wrapper = el('div', {class: 'editor-modal-wrapper'}, [modal]);
 
+        // Handle clicks but only when not started from within the modal
+        let mouseDownInModal = false;
+        modal.addEventListener('mousedown', () => {
+            mouseDownInModal = true;
+        });
+        wrapper.addEventListener('mouseup', () => {
+            window.setTimeout(() => {
+                mouseDownInModal = false;
+            }, 10);
+        });
         wrapper.addEventListener('click', event => {
-            if (event.target && !modal.contains(event.target as HTMLElement)) {
+            // We check our custom mouse down tracker but also have to check the event target since
+            // sometimes mousedown events are not tracked (for example, clicking outside an open select list).
+            if (!mouseDownInModal && !modal.contains(event.target as HTMLElement)) {
+                this.hide();
+            }
+        });
+
+        // Handle escape key press
+        wrapper.addEventListener('keydown', event => {
+            if (event.key === 'Escape') {
                 this.hide();
             }
         });

@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Ови акредитиви се не поклапају са нашом евиденцијом.',
     'throttle' => 'Превише покушаја пријаве. Покушајте поново за :seconds секунди.',
+    'mfa_throttle' => 'Превише покушаја потврђивања вишефакторском аутентификацијом. Молим вас покушајте поново за :seconds секунди.',
 
     // Login & Register
     'sign_up' => 'Региструј се',
@@ -20,6 +21,9 @@ return [
     'username' => 'Корисничко име',
     'email' => 'Е-пошта',
     'password' => 'Лозинка',
+    'password_new' => 'New Password',
+    'password_new_confirm' => 'Confirm New Password',
+    'password_current' => 'Confirm Current Password',
     'password_confirm' => 'Потврди лозинку',
     'password_hint' => 'Мора да има најмање 8 знакова',
     'forgot_password' => 'Заборавили сте лозинку?',
@@ -80,6 +84,10 @@ return [
     'user_invite_page_confirm_button' => 'Потврди лозинку',
     'user_invite_success_login' => 'Лозинка је постављена, сада би требало да будете у могућности да се пријавите користећи постављену лозинку за приступ :appName!',
 
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
+
     // Multi-factor Authentication
     'mfa_setup' => 'Подешавање вишефакторске аутентификације',
     'mfa_setup_desc' => 'Подесите вишефакторску аутентификацију као додатни ниво безбедности за ваш кориснички налог.',
@@ -88,13 +96,13 @@ return [
     'mfa_setup_remove_confirmation' => 'Да ли сте сигурни да желите да уклоните овај метод вишефакторске аутентификације?',
     'mfa_setup_action' => 'Подешавање',
     'mfa_backup_codes_usage_limit_warning' => 'Преостало вам је мање од 5 резервних кодова. Генеришите и сачувајте нови сет пре него што вам понестане кодова како бисте спречили да останете без налога.',
-    'mfa_option_totp_title' => 'Aplikacije za mobilne uređaje',
+    'mfa_option_totp_title' => 'Апликација за мобилне уређаје',
     'mfa_option_totp_desc' => 'Да бисте користили вишефакторску аутентификацију, биће вам потребна мобилна апликација која подржава ТОТП, као што јеGoogle Authenticator, Authy или Microsoft Authenticator.',
     'mfa_option_backup_codes_title' => 'Резервни кодови',
     'mfa_option_backup_codes_desc' => 'Генерише скуп резервних кодова за једнократну употребу које ћете унети приликом пријављивања да бисте потврдили свој идентитет. Обавезно их чувајте на безбедном и безбедном месту.',
     'mfa_gen_confirm_and_enable' => 'Потврдите и омогућите',
     'mfa_gen_backup_codes_title' => 'Подешавање резервних кодова',
-    'mfa_gen_backup_codes_desc' => 'Чувајте доњу листу кодова на безбедном месту. Када приступате систему, моћи ћете да користите један од кодова као други механизам за аутентификацију.',
+    'mfa_gen_backup_codes_desc' => 'Сачувајте списак кодова испод на безбедном месту. Када приступате систему, моћи ћете да користите један од кодова као други механизам за аутентификацију.',
     'mfa_gen_backup_codes_download' => 'Преузми кодове',
     'mfa_gen_backup_codes_usage_warning' => 'Сваки код се може искористити једном',
     'mfa_gen_totp_title' => 'Подешавање мобилне апликације',

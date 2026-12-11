@@ -23,14 +23,12 @@ import {$isDetailsNode, DetailsNode} from "@lexical/rich-text/LexicalDetailsNode
 
 export function $showImageForm(image: ImageNode, context: EditorUiContext) {
     const imageModal: EditorFormModal = context.manager.createModal('image');
-    const height = image.getHeight();
-    const width = image.getWidth();
 
     const formData = {
         src: image.getSrc(),
         alt: image.getAltText(),
-        height: height === 0 ? '' : String(height),
-        width: width === 0 ? '' : String(width),
+        height: image.getHeight(),
+        width: image.getWidth(),
     };
 
     imageModal.show(formData);
@@ -46,8 +44,9 @@ export const image: EditorFormDefinition = {
                 selectedImage.setSrc(formData.get('src')?.toString() || '');
                 selectedImage.setAltText(formData.get('alt')?.toString() || '');
 
-                selectedImage.setWidth(Number(formData.get('width')?.toString() || '0'));
-                selectedImage.setHeight(Number(formData.get('height')?.toString() || '0'));
+                selectedImage.setWidth(formData.get('width')?.toString() || '');
+                selectedImage.setHeight(formData.get('height')?.toString() || '');
+                context.manager.triggerLayoutUpdate();
             }
         });
         return true;
@@ -152,10 +151,11 @@ export const link: EditorFormDefinition = {
                             showLinkSelector(entity => {
                                 const modal =  context.manager.getActiveModal('link');
                                 if (modal) {
+                                    const currentValues = modal.getForm().getValues();
                                     modal.getForm().setValues({
                                         url: entity.link,
-                                        text: entity.name,
-                                        title: entity.name,
+                                        text: currentValues.text || entity.name,
+                                        title: currentValues.title || entity.name,
                                     });
                                 }
                             });

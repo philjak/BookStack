@@ -4,6 +4,8 @@ namespace Tests\Entity;
 
 use BookStack\Activity\ActivityType;
 use BookStack\Entities\Models\Page;
+use BookStack\Entities\Models\PageRevision;
+use BookStack\Permissions\Permission;
 use Tests\TestCase;
 
 class PageRevisionTest extends TestCase
@@ -25,6 +27,22 @@ class PageRevisionTest extends TestCase
         $this->createRevisions($page, 1, ['name' => 'updated page', 'html' => '<p>new content</p>']);
         $pageRevision = $page->revisions->last();
 
+        $resp = $this->get($page->getUrl() . '/revision/' . $pageRevision->revision_number);
+        $resp->assertStatus(200);
+        $resp->assertSee('new content');
+
+        $resp = $this->get($page->getUrl() . '/revision/' . $pageRevision->revision_number . '/changes');
+        $resp->assertStatus(200);
+        $resp->assertSee('new content');
+    }
+
+    public function test_page_revision_views_accessible_at_old_id_paths()
+    {
+        $this->asEditor();
+        $page = $this->entities->page();
+        $this->createRevisions($page, 1, ['name' => 'updated page', 'html' => '<p>new content</p>']);
+        $pageRevision = $page->revisions->last();
+
         $resp = $this->get($page->getUrl() . '/revisions/' . $pageRevision->id);
         $resp->assertStatus(200);
         $resp->assertSee('new content');
@@ -32,6 +50,22 @@ class PageRevisionTest extends TestCase
         $resp = $this->get($page->getUrl() . '/revisions/' . $pageRevision->id . '/changes');
         $resp->assertStatus(200);
         $resp->assertSee('new content');
+    }
+
+    public function test_page_revision_views_show_revision_number_in_breadcrumbs()
+    {
+        $this->asEditor();
+        $page = $this->entities->page();
+        $this->createRevisions($page, 1, ['name' => 'updated page', 'html' => '<p>new content</p>']);
+        $pageRevision = $page->revisions->last();
+
+        $resp = $this->get($page->getUrl() . '/revision/' . $pageRevision->revision_number);
+        $resp->assertStatus(200);
+        $this->withHtml($resp)->assertElementContains('.breadcrumbs a', "Revision #{$pageRevision->revision_number}");
+
+        $resp = $this->get($page->getUrl() . '/revision/' . $pageRevision->revision_number . '/changes');
+        $resp->assertStatus(200);
+        $this->withHtml($resp)->assertElementContains('.breadcrumbs a', "Revision #{$pageRevision->revision_number} changes");
     }
 
     public function test_page_revision_preview_shows_content_of_revision()
@@ -42,9 +76,23 @@ class PageRevisionTest extends TestCase
         $pageRevision = $page->revisions->last();
         $this->createRevisions($page, 1, ['name' => 'updated page', 'html' => '<p>Updated content</p>']);
 
-        $revisionView = $this->get($page->getUrl() . '/revisions/' . $pageRevision->id);
+        $revisionView = $this->get($page->getUrl() . '/revision/' . $pageRevision->revision_number);
         $revisionView->assertStatus(200);
         $revisionView->assertSee('new revision content');
+    }
+
+    public function test_page_revision_preview_filters_html_content()
+    {
+        $this->asEditor();
+        $page = $this->entities->page();
+        $this->createRevisions($page, 1, ['name' => 'updated page', 'html' => '<script>dontwantthishere</script><style>dontwantthishere</style><p>expectthisthough</p>']);
+        $pageRevision = $page->revisions->last();
+        $this->createRevisions($page, 1, ['name' => 'updated page', 'html' => '<p>Updated content</p>']);
+
+        $revisionView = $this->get($page->getUrl() . '/revision/' . $pageRevision->revision_number);
+        $revisionView->assertStatus(200);
+        $revisionView->assertSee('expectthisthough');
+        $revisionView->assertDontSee('dontwantthishere');
     }
 
     public function test_page_revision_restore_updates_content()
@@ -53,15 +101,16 @@ class PageRevisionTest extends TestCase
         $page = $this->entities->page();
         $this->createRevisions($page, 1, ['name' => 'updated page abc123', 'html' => '<p>new contente def456</p>']);
         $this->createRevisions($page, 1, ['name' => 'updated page again', 'html' => '<p>new content</p>']);
-        $page = Page::find($page->id);
+        $page = Page::query()->find($page->id);
 
         $pageView = $this->get($page->getUrl());
         $pageView->assertDontSee('abc123');
         $pageView->assertDontSee('def456');
 
+        /** @var PageRevision $revToRestore */
         $revToRestore = $page->revisions()->where('name', 'like', '%abc123')->first();
-        $restoreReq = $this->put($page->getUrl() . '/revisions/' . $revToRestore->id . '/restore');
-        $page = Page::find($page->id);
+        $restoreReq = $this->put($page->getUrl() . '/revision/' . $revToRestore->revision_number . '/restore');
+        $page = Page::query()->find($page->id);
 
         $restoreReq->assertStatus(302);
         $restoreReq->assertRedirect($page->getUrl());
@@ -77,21 +126,22 @@ class PageRevisionTest extends TestCase
         $page = $this->entities->page();
         $this->createRevisions($page, 1, ['name' => 'updated page abc123', 'markdown' => '## New Content def456']);
         $this->createRevisions($page, 1, ['name' => 'updated page again', 'markdown' => '## New Content Updated']);
-        $page = Page::find($page->id);
+        $page = Page::query()->find($page->id);
 
         $pageView = $this->get($page->getUrl());
         $pageView->assertDontSee('abc123');
         $pageView->assertDontSee('def456');
 
+        /** @var PageRevision $revToRestore */
         $revToRestore = $page->revisions()->where('name', 'like', '%abc123')->first();
-        $restoreReq = $this->put($page->getUrl() . '/revisions/' . $revToRestore->id . '/restore');
-        $page = Page::find($page->id);
+        $restoreReq = $this->put($page->getUrl() . '/revision/' . $revToRestore->revision_number . '/restore');
+        $page = Page::query()->find($page->id);
 
         $restoreReq->assertStatus(302);
         $restoreReq->assertRedirect($page->getUrl());
 
         $pageView = $this->get($page->getUrl());
-        $this->assertDatabaseHas('pages', [
+        $this->assertDatabaseHasEntityData('page', [
             'id'       => $page->id,
             'markdown' => '## New Content def456',
         ]);
@@ -103,19 +153,19 @@ class PageRevisionTest extends TestCase
     {
         $this->asEditor();
         $page = $this->entities->page();
-        $this->createRevisions($page, 1, ['name' => 'updated page abc123', 'html' => '<p>new contente def456</p>', 'summary' => 'My first update']);
+        $this->createRevisions($page, 1, ['name' => 'updated page abc123', 'html' => '<p>new contente def456</p>', 'changelog' => 'My first update']);
         $this->createRevisions($page, 1, ['html' => '<p>new content</p>']);
         $page->refresh();
 
+        /** @var PageRevision $revToRestore */
         $revToRestore = $page->revisions()->where('name', 'like', '%abc123')->first();
-        $this->put($page->getUrl() . '/revisions/' . $revToRestore->id . '/restore');
+        $this->put($page->getUrl() . '/revision/' . $revToRestore->revision_number . '/restore');
         $page->refresh();
 
         $this->assertDatabaseHas('page_revisions', [
             'page_id' => $page->id,
             'text'    => 'new contente def456',
-            'type'    => 'version',
-            'summary' => "Restored from #{$revToRestore->id}; My first update",
+            'changelog' => "Restored from #{$revToRestore->revision_number}; My first update",
         ]);
 
         $detail = "Revision #{$revToRestore->revision_number} (ID: {$revToRestore->id}) for page ID {$revToRestore->page_id}";
@@ -126,9 +176,29 @@ class PageRevisionTest extends TestCase
     {
         $page = $this->entities->page();
         $startCount = $page->revision_count;
-        $this->createRevisions($page, 1);
 
-        $this->assertTrue(Page::find($page->id)->revision_count === $startCount + 1);
+        $this->createRevisions($page, 1);
+        $page->refresh();
+
+        $this->assertEquals($startCount + 1, $page->revision_count);
+    }
+
+    public function test_page_revision_count_will_stay_above_max_revision_number()
+    {
+        $page = $this->entities->page();
+        $startCount = $page->revision_count;
+        $this->createRevisions($page, 1);
+        $newRevNum = $startCount + 100;
+
+        /** @var PageRevision $revision */
+        $revision = $page->revisions()->first();
+        $revision->revision_number = $newRevNum;
+        $revision->save();
+
+        $this->createRevisions($page, 1);
+        $page->refresh();
+
+        $this->assertEquals($newRevNum + 1, $page->revision_count);
     }
 
     public function test_revision_count_shown_in_page_meta()
@@ -215,6 +285,63 @@ class PageRevisionTest extends TestCase
         $html->assertElementContains('.item-list > .item-list-row:nth-child(2)', 'Changes');
     }
 
+    public function test_revision_changes_view_shows_diff()
+    {
+        $this->asEditor();
+        $page = $this->entities->page();
+        $this->createRevisions($page, 1, ['name' => 'updated page', 'html' => '<p id="bkmrk-hello">Hello there dog</p>']);
+        $this->createRevisions($page, 1, ['name' => 'updated page', 'html' => '<p id="bkmrk-hello">Hello there cat</p>']);
+
+        /** @var PageRevision $pageRevision */
+        $pageRevision = $page->revisions()->orderBy('id', 'desc')->first();
+        $revisionView = $this->get("{$page->getUrl()}/revision/{$pageRevision->revision_number}/changes");
+        $revisionView->assertStatus(200);
+        $revisionView->assertSee('<p id="bkmrk-hello">Hello there <del class="diffmod">dog</del><ins class="diffmod">cat</ins></p>', false);
+    }
+
+    public function test_revision_changes_view_filters_html_content()
+    {
+        $this->asEditor();
+        $page = $this->entities->page();
+        $html = '<script>dontwantthishere</script><style>dontwantthishere</style><p>expectthisthough</p>';
+        $this->createRevisions($page, 1, ['name' => 'updated page', 'html' => $html]);
+        $this->createRevisions($page, 1, ['name' => 'updated page', 'html' => $html]);
+
+        /** @var PageRevision $pageRevision */
+        $pageRevision = $page->revisions()->orderBy('id', 'desc')->first();
+        $revisionView = $this->get("{$page->getUrl()}/revision/{$pageRevision->revision_number}/changes");
+        $revisionView->assertStatus(200);
+        $revisionView->assertSee('expectthisthough');
+        $revisionView->assertDontSee('dontwantthishere');
+    }
+
+    public function test_access_to_revision_operation_requires_revision_view_all_permission()
+    {
+        $editor = $this->users->editor();
+        $this->actingAs($editor);
+
+        $page = $this->entities->page();
+        $this->createRevisions($page, 3);
+        /** @var PageRevision $revision */
+        $revision = $page->revisions()->orderBy('id', 'desc')->first();
+
+        $this->get($page->getUrl())->assertSee($page->getUrl('/revisions'), false);
+        $this->get($page->getUrl('/revisions'))->assertOk();
+        $this->get($revision->getUrl())->assertOk();
+        $this->get($revision->getUrl('/changes'))->assertOk();
+        $this->put($revision->getUrl('/restore'))->assertRedirect($page->getUrl());
+        $this->delete($revision->getUrl('/delete'))->assertRedirect($page->getUrl('/revisions'));
+
+        $this->permissions->removeUserRolePermissions($editor, [Permission::RevisionViewAll]);
+
+        $this->get($page->getUrl())->assertDontSee($page->getUrl('/revisions'), false);
+        $this->assertPermissionError($this->get($page->getUrl('/revisions')));
+        $this->assertPermissionError($this->get($revision->getUrl()));
+        $this->assertPermissionError($this->get($revision->getUrl('/changes')));
+        $this->assertPermissionError($this->put($revision->getUrl('/restore')));
+        $this->assertPermissionError($this->delete($revision->getUrl('/delete')));
+    }
+
     public function test_revision_restore_action_only_visible_with_permission()
     {
         $page = $this->entities->page();
@@ -251,16 +378,37 @@ class PageRevisionTest extends TestCase
         $respHtml->assertElementExists('form[action$="/delete"]');
     }
 
+    public function test_revision_number_is_always_above_others()
+    {
+        $page = $this->entities->page();
+        $this->createRevisions($page, 5);
+        $page->revision_count = 1;
+        $page->save();
+
+
+        $maxNum = $page->revisions()->max('revision_number');
+        $this->assertEquals(6, $maxNum);
+
+        $this->asEditor()->put($page->getUrl(), [
+            'name' => 'Another page update',
+            'html' => '<p>Another page update</p>',
+            'changelog' => 'Updated again'
+        ]);
+
+        $maxNum = $page->revisions()->max('revision_number');
+        $this->assertEquals(7, $maxNum);
+    }
+
     protected function createRevisions(Page $page, int $times, array $attrs = [])
     {
         $user = user();
 
         for ($i = 0; $i < $times; $i++) {
-            $data = ['name' => 'Page update' . $i, 'summary' => 'Update entry' . $i];
+            $data = ['name' => 'Page update' . $i, 'changelog' => 'Update entry' . $i];
             if (!isset($attrs['markdown'])) {
                 $data['html'] = '<p>My update page</p>';
             }
-            $this->asAdmin()->put($page->getUrl(), array_merge($data, $attrs));
+            $resp = $this->asAdmin()->put($page->getUrl(), array_merge($data, $attrs));
             $page->refresh();
         }
 

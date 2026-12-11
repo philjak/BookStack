@@ -6,11 +6,12 @@ return [
 
     // Image Manager
     'image_select' => 'Избор на изображение',
-    'image_list' => 'Image List',
+    'image_list' => 'Списък с изображения',
     'image_details' => 'Image Details',
     'image_upload' => 'Upload Image',
     'image_intro' => 'Here you can select and manage images that have been previously uploaded to the system.',
     'image_intro_upload' => 'Upload a new image by dragging an image file into this window, or by using the "Upload Image" button above.',
+    'image_no_upload_permission' => 'You do not have permission to upload new images.',
     'image_all' => 'Всички',
     'image_all_title' => 'Преглед на всички изображения',
     'image_book_title' => 'Виж изображенията прикачени към тази книга',

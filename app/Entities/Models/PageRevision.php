@@ -6,6 +6,7 @@ use BookStack\Activity\Models\Loggable;
 use BookStack\App\Model;
 use BookStack\Users\Models\User;
 use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 /**
@@ -19,8 +20,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property int    $created_by
  * @property Carbon $created_at
  * @property Carbon $updated_at
- * @property string $type
- * @property string $summary
+ * @property string $changelog
  * @property string $markdown
  * @property string $html
  * @property string $text
@@ -30,8 +30,10 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  */
 class PageRevision extends Model implements Loggable
 {
-    protected $fillable = ['name', 'text', 'summary'];
-    protected $hidden = ['html', 'markdown', 'text'];
+    use HasFactory;
+
+    protected $fillable = ['name', 'text', 'changelog'];
+    protected $hidden = ['html', 'markdown', 'text', 'updated_at'];
 
     /**
      * Get the user that created the page revision.
@@ -54,7 +56,7 @@ class PageRevision extends Model implements Loggable
      */
     public function getUrl(string $path = ''): string
     {
-        return $this->page->getUrl('/revisions/' . $this->id . '/' . ltrim($path, '/'));
+        return $this->page->getUrl('/revision/' . $this->revision_number . '/' . ltrim($path, '/'));
     }
 
     /**

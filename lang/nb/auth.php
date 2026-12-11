@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Disse detaljene samsvarer ikke med det vi har på bok.',
     'throttle' => 'For mange forsøk, prøv igjen om :seconds sekunder.',
+    'mfa_throttle' => 'Too many multi-factor verification attempts. Please try again in :seconds seconds.',
 
     // Login & Register
     'sign_up' => 'Registrer deg',
@@ -20,6 +21,9 @@ return [
     'username' => 'Brukernavn',
     'email' => 'E-post',
     'password' => 'Passord',
+    'password_new' => 'New Password',
+    'password_new_confirm' => 'Confirm New Password',
+    'password_current' => 'Confirm Current Password',
     'password_confirm' => 'Bekreft passord',
     'password_hint' => 'Må være minst 8 tegn',
     'forgot_password' => 'Glemt passord?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'For å fullføre prosessen må du oppgi et passord som sikrer din konto på :appName for fremtidige besøk.',
     'user_invite_page_confirm_button' => 'Bekreft passord',
     'user_invite_success_login' => 'Passordet ble satt, du skal nå kunne logge inn med ditt nye passord for å få tilgang til :appName!',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Konfigurer flerfaktor-autentisering',

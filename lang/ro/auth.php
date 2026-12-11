@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Aceste credenţiale nu se potrivesc cu înregistrările noastre.',
     'throttle' => 'Prea multe încercări de conectare. Vă rugăm să încercați din nou în :seconds secunde.',
+    'mfa_throttle' => 'Too many multi-factor verification attempts. Please try again in :seconds seconds.',
 
     // Login & Register
     'sign_up' => 'Inregistrează-te',
@@ -20,6 +21,9 @@ return [
     'username' => 'Nume utilizator',
     'email' => 'E-mail',
     'password' => 'Parolă',
+    'password_new' => 'New Password',
+    'password_new_confirm' => 'Confirm New Password',
+    'password_current' => 'Confirm Current Password',
     'password_confirm' => 'Confirmă parola',
     'password_hint' => 'Trebuie să aibă cel puțin 8 caractere',
     'forgot_password' => 'Ai uitat parola?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'Pentru a vă finaliza configurarea contului și a obține acces, trebuie să setezi o parolă care va fi folosită pentru a te conecta la :appName la vizitele viitoare.',
     'user_invite_page_confirm_button' => 'Confirmă parola',
     'user_invite_success_login' => 'Parola setată, acum ar trebui să te poți autentifica folosind parola setată pentru a accesa :appName!',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Configurează autentificarea cu mai mulți factori de autentificare',

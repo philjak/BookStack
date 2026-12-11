@@ -84,6 +84,8 @@ return [
     'status_inactive' => 'Inactiu',
     'never' => 'Mai',
     'none' => 'Cap',
+    'move_left' => 'Mou a l’esquerra',
+    'move_right' => 'Mou a la dreta',
 
     // Header
     'homepage' => 'Pàgina d’inici',

@@ -4,7 +4,7 @@ BookStack has many test cases defined within the `tests/` directory of the app. 
 
 ## Setup
 
-The application tests are mostly functional, rather than unit tests, meaning they simulate user actions and system components and therefore these require use of the database. To avoid potential conflicts within your development environment, the tests use a separate database. This is defined via a specific `mysql_testing` database connection in our configuration, and expects to use the following database access details:
+The application tests are mostly functional, rather than unit tests, meaning they simulate user actions and system components, and therefore these require use of the database. To avoid potential conflicts within your development environment, the tests use a separate database. This is defined via a specific `mysql_testing` database connection in our configuration, and expects to use the following database access details:
 
 - Host: `127.0.0.1`
 - Username: `bookstack-test`
@@ -39,6 +39,12 @@ php vendor/bin/phpunit --filter test_default_homepage_visible
 
 # Filter to a particular test class name
 php vendor/bin/phpunit --filter HomepageTest
+
+# Run slow tests
+php vendor/bin/phpunit --group slow
+
+# Run language list check
+php vendor/bin/phpunit --group lang
 ```
 
 If the codebase needs to be tested with deprecations, this can be done via uncommenting the relevant line within the `TestCase@setUp` function.  This is not expected for most PRs to the project, but instead used for maintenance tasks like dependency & PHP upgrades.

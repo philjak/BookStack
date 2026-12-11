@@ -16,6 +16,7 @@ return [
     'alpha_num'            => 'Поле :attribute має містити лише літери та цифри.',
     'array'                => 'Поле :attribute має бути масивом.',
     'backup_codes'         => 'Наданий код є недійсним або вже використаний.',
+    'base64_uri_mime'      => ':attribute має бути коректним URI для base64 URI, що містить дані типу :mime mime.',
     'before'               => 'Поле :attribute має містити дату не пізніше :date.',
     'between'              => [
         'numeric' => 'Поле :attribute має бути між :min та :max.',
@@ -25,6 +26,7 @@ return [
     ],
     'boolean'              => 'Поле :attribute повинне містити true чи false.',
     'confirmed'            => 'Поле :attribute не збігається з підтвердженням.',
+    'current_password'     => 'Це не збігається з вашим поточним паролем.',
     'date'                 => 'Поле :attribute не є датою.',
     'date_format'          => 'Поле :attribute не відповідає формату :format.',
     'different'            => 'Поля :attribute та :other повинні бути різними.',
@@ -106,9 +108,11 @@ return [
     'uploaded'             => 'Не вдалося завантажити файл. Сервер може не приймати файли такого розміру.',
 
     'zip_file' => 'Поле :attribute повинне вказувати файл в ZIP.',
+    'zip_file_size' => 'Файл :attribute не повинен перевищувати :size МБ.',
     'zip_file_mime' => 'Поле :attribute повинне посилатись на файл типу :validtypes, знайдений :foundType.',
     'zip_model_expected' => 'Очікувався об’єкт даних, але знайдено ":type".',
     'zip_unique' => 'Поле :attribute має бути унікальним для типу об\'єкта в ZIP.',
+    'zip_files_total_size' => 'The total size of all files in the import must not be more than :size MB',
 
     // Custom validation lines
     'custom' => [

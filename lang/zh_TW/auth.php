@@ -8,6 +8,7 @@ return [
 
     'failed' => '使用者名稱或密碼錯誤。',
     'throttle' => '您的登入次數過多，請在 :seconds 秒後重試。',
+    'mfa_throttle' => '多要素驗證嘗試次數過多。請於 :seconds 秒後再試。',
 
     // Login & Register
     'sign_up' => '註冊',
@@ -20,6 +21,9 @@ return [
     'username' => '使用者名稱',
     'email' => '電子郵件',
     'password' => '密碼',
+    'password_new' => '新密碼',
+    'password_new_confirm' => '確認新密碼',
+    'password_current' => '確認目前密碼',
     'password_confirm' => '確認密碼',
     'password_hint' => '密碼必須至少8個字元',
     'forgot_password' => '忘記密碼？',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => '要完成設定您的帳號並取得存取權，您必須設定密碼，此密碼將用於登入 :appName。',
     'user_invite_page_confirm_button' => '確認密碼',
     'user_invite_success_login' => '密碼已設定完成，您可以使用改密碼來登入 :appName!',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => '設定雙重身份驗證',

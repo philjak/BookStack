@@ -13,7 +13,7 @@ return [
     'page_delete'                 => 'sayfa silindi',
     'page_delete_notification'    => 'Sayfa başarıyla silindi',
     'page_restore'                => 'sayfayı eski haline getirdi',
-    'page_restore_notification'   => 'Sayfa Başarıyla Eski Haline Getirildi',
+    'page_restore_notification'   => 'Sayfa başarıyla kurtarıldı',
     'page_move'                   => 'sayfa taşındı',
     'page_move_notification'      => 'Sayfa başarıyla taşındı',
 
@@ -99,6 +99,8 @@ return [
     'user_update_notification' => 'Kullanıcı başarıyla güncellendi',
     'user_delete' => 'kullanıcı silindi',
     'user_delete_notification' => 'Kullanıcı başarıyla silindi',
+    'user_mfa_reset' => 'reset MFA for user',
+    'user_mfa_reset_notification' => 'Multi-factor authentication methods reset',
 
     // API Tokens
     'api_token_create' => 'created API token',

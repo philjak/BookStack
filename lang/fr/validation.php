@@ -16,6 +16,7 @@ return [
     'alpha_num'            => ':attribute doit contenir uniquement des chiffres et des lettres.',
     'array'                => ':attribute doit être un tableau.',
     'backup_codes'         => 'Le code fourni n\'est pas valide ou a déjà été utilisé.',
+    'base64_uri_mime'      => 'L’attribut :attribute doit être un URI Base64 valide contenant des données de type MIME :mime.',
     'before'               => ':attribute doit être inférieur à :date.',
     'between'              => [
         'numeric' => ':attribute doit être compris entre :min et :max.',
@@ -25,10 +26,11 @@ return [
     ],
     'boolean'              => ':attribute doit être vrai ou faux.',
     'confirmed'            => ':attribute la confirmation n\'est pas valide.',
+    'current_password'     => 'Le mot de passe saisi ne correspond pas à votre mot de passe actuel.',
     'date'                 => ':attribute n\'est pas une date valide.',
     'date_format'          => ':attribute ne correspond pas au format :format.',
     'different'            => ':attribute et :other doivent être différents l\'un de l\'autre.',
-    'digits'               => ':attribute doit être de longueur :digits.',
+    'digits'               => 'La valeur du champ :attribute doit contenir exactement :digits chiffres.',
     'digits_between'       => ':attribute doit avoir une longueur entre :min et :max.',
     'email'                => ':attribute doit être une adresse e-mail valide.',
     'ends_with' => ':attribute doit se terminer par une des valeurs suivantes : :values',
@@ -106,9 +108,11 @@ return [
     'uploaded'             => 'Le fichier n\'a pas pu être envoyé. Le serveur peut ne pas accepter des fichiers de cette taille.',
 
     'zip_file' => 'L\'attribut :attribute doit référencer un fichier dans le ZIP.',
+    'zip_file_size' => 'Le fichier :attribute ne doit pas dépasser :size Mo.',
     'zip_file_mime' => ':attribute doit référencer un fichier de type :validTypes, trouvé :foundType.',
     'zip_model_expected' => 'Objet de données attendu, mais ":type" trouvé.',
     'zip_unique' => 'L\'attribut :attribute doit être unique pour le type d\'objet dans le ZIP.',
+    'zip_files_total_size' => 'The total size of all files in the import must not be more than :size MB',
 
     // Custom validation lines
     'custom' => [

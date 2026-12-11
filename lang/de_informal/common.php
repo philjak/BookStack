@@ -84,6 +84,8 @@ return [
     'status_inactive' => 'Inaktiv',
     'never' => 'Niemals',
     'none' => 'Keine',
+    'move_left' => 'Nach links bewegen',
+    'move_right' => 'Nach rechts bewegen',
 
     // Header
     'homepage' => 'Startseite',

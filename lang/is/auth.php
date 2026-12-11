@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Þeesi auðkenning er ekki á skrá.',
     'throttle' => 'Of margar tilraunir til innskráningar. Reyndu aftur eftir :seconds sekúndur.',
+    'mfa_throttle' => 'Too many multi-factor verification attempts. Please try again in :seconds seconds.',
 
     // Login & Register
     'sign_up' => 'Nýskrá',
@@ -20,6 +21,9 @@ return [
     'username' => 'Notandanafn',
     'email' => 'Netfang',
     'password' => 'Lykilorð',
+    'password_new' => 'New Password',
+    'password_new_confirm' => 'Confirm New Password',
+    'password_current' => 'Confirm Current Password',
     'password_confirm' => 'Staðfestu lykilorð',
     'password_hint' => 'Verður að vera minnst 8 stafir',
     'forgot_password' => 'Gleymt lykilorð?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'Til að ljúka við uppsetningu og fá aðgang að :appName verður þú að velja þér lykilorð.',
     'user_invite_page_confirm_button' => 'Staðfestu lykilorð',
     'user_invite_success_login' => 'Lykilorð klárt, nú ættir þú að geta skráð þig inn á :appName!',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Setja upp tvöfalda auðkenningu',

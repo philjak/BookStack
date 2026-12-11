@@ -8,6 +8,7 @@ return [
 
     'failed' => 'Thông tin đăng nhập này không khớp với dữ liệu của chúng tôi.',
     'throttle' => 'Quá nhiều lần đăng nhập sai. Vui lòng thử lại sau :seconds giây.',
+    'mfa_throttle' => 'Too many multi-factor verification attempts. Please try again in :seconds seconds.',
 
     // Login & Register
     'sign_up' => 'Đăng ký',
@@ -20,6 +21,9 @@ return [
     'username' => 'Tên đăng nhập',
     'email' => 'Email',
     'password' => 'Mật khẩu',
+    'password_new' => 'New Password',
+    'password_new_confirm' => 'Confirm New Password',
+    'password_current' => 'Confirm Current Password',
     'password_confirm' => 'Xác nhận mật khẩu',
     'password_hint' => 'Phải có ít nhất 8 ký tự',
     'forgot_password' => 'Quên Mật khẩu?',
@@ -79,6 +83,10 @@ return [
     'user_invite_page_text' => 'Để hoàn tất tài khoản và lấy quyền truy cập bạn cần đặt mật khẩu để sử dụng cho các lần đăng nhập sắp tới tại :appName.',
     'user_invite_page_confirm_button' => 'Xác nhận Mật khẩu',
     'user_invite_success_login' => 'Đã đặt mật khẩu, bạn có thể đăng nhập với mật khẩu trên để truy cập :appName!',
+
+    // Session
+    'session_refreshing' => 'Refreshing session...',
+    'session_refreshing_desc' => 'Your login session is being refreshed. This tab should close automatically once complete.',
 
     // Multi-factor Authentication
     'mfa_setup' => 'Cài đặt xác thực nhiều bước',

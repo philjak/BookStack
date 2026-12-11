@@ -1,4 +1,4 @@
-FROM php:8.3-apache
+FROM php:8.5-apache
 
 # Install additional dependencies
 RUN apt-get update && \
@@ -13,6 +13,9 @@ RUN apt-get update && \
         libzip-dev \
         wait-for-it && \
     rm -rf /var/lib/apt/lists/*
+
+# Mark /app as safe for Git >= 2.35.2
+RUN git config --system --add safe.directory /app
 
 # Install PHP extensions
 RUN docker-php-ext-configure ldap --with-libdir="lib/$(gcc -dumpmachine)" && \

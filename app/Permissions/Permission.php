@@ -48,9 +48,7 @@ enum Permission: string
     case AttachmentUpdateAll = 'attachment-update-all';
     case AttachmentUpdateOwn = 'attachment-update-own';
 
-    case CommentCreate = 'comment-create';
     case CommentCreateAll = 'comment-create-all';
-    case CommentCreateOwn = 'comment-create-own';
     case CommentDelete = 'comment-delete';
     case CommentDeleteAll = 'comment-delete-all';
     case CommentDeleteOwn = 'comment-delete-own';
@@ -119,6 +117,8 @@ enum Permission: string
     case PageView = 'page-view';
     case PageViewAll = 'page-view-all';
     case PageViewOwn = 'page-view-own';
+
+    case RevisionViewAll = 'revision-view-all';
 
     /**
      * Get the generic permissions which may be queried for entities.
